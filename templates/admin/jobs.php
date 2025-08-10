@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Jobs Template
- * 
+ *
  * @package IPInsight
  */
 
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 <div class="wrap ipinsight-admin">
     <h1><?php _e('Background Jobs', 'ip-insight'); ?></h1>
-    
+
     <div class="ipinsight-card">
         <h2><?php _e('Job Queue Status', 'ip-insight'); ?></h2>
         <div id="job-queue-status">
@@ -47,7 +47,7 @@ if (!defined('ABSPATH')) {
             <p><?php _e('No job queue information available.', 'ip-insight'); ?></p>
             <?php endif; ?>
         </div>
-        
+
         <div class="queue-actions">
             <button type="button" class="button" data-action="refresh_jobs">
                 <span class="dashicons dashicons-update"></span>
@@ -63,7 +63,7 @@ if (!defined('ABSPATH')) {
             </button>
         </div>
     </div>
-    
+
     <!-- Job Filters -->
     <div class="ipinsight-card">
         <h2><?php _e('Filter Jobs', 'ip-insight'); ?></h2>
@@ -79,19 +79,19 @@ if (!defined('ABSPATH')) {
                     <option value="cancelled"><?php _e('Cancelled', 'ip-insight'); ?></option>
                 </select>
             </div>
-            
+
             <div class="filter-group">
                 <label for="filter-type"><?php _e('Type:', 'ip-insight'); ?></label>
                 <select id="filter-type">
                     <option value=""><?php _e('All Types', 'ip-insight'); ?></option>
-                    <option value="import"><?php _e('Import', 'ip-insight'); ?></option>
+                    <option value="ingest"><?php _e('Import', 'ip-insight'); ?></option>
                     <option value="enrichment"><?php _e('Enrichment', 'ip-insight'); ?></option>
                     <option value="cleanup"><?php _e('Cleanup', 'ip-insight'); ?></option>
                     <option value="refresh"><?php _e('Refresh', 'ip-insight'); ?></option>
                     <option value="maintenance"><?php _e('Maintenance', 'ip-insight'); ?></option>
                 </select>
             </div>
-            
+
             <div class="filter-group">
                 <label for="filter-date"><?php _e('Date Range:', 'ip-insight'); ?></label>
                 <select id="filter-date">
@@ -102,7 +102,7 @@ if (!defined('ABSPATH')) {
                     <option value="month"><?php _e('This Month', 'ip-insight'); ?></option>
                 </select>
             </div>
-            
+
             <div class="filter-actions">
                 <button type="button" class="button" id="apply-filters">
                     <?php _e('Apply Filters', 'ip-insight'); ?>
@@ -113,7 +113,7 @@ if (!defined('ABSPATH')) {
             </div>
         </div>
     </div>
-    
+
     <!-- Jobs List -->
     <div class="ipinsight-card">
         <h2><?php _e('Jobs List', 'ip-insight'); ?></h2>
@@ -121,7 +121,7 @@ if (!defined('ABSPATH')) {
             <!-- Jobs will be loaded here via AJAX -->
         </div>
     </div>
-    
+
     <!-- Cron Status -->
     <div class="ipinsight-dashboard-grid">
         <div class="ipinsight-card">
@@ -138,21 +138,21 @@ if (!defined('ABSPATH')) {
                             <?php echo $cron_status['wp_cron'] ? __('Enabled', 'ip-insight') : __('Disabled', 'ip-insight'); ?>
                         </span>
                     </div>
-                    
+
                     <div class="cron-item">
                         <span class="cron-label"><?php _e('Plugin Cron Jobs:', 'ip-insight'); ?></span>
                         <span class="status-indicator <?php echo $cron_status['plugin_crons'] ? 'status-enabled' : 'status-disabled'; ?>">
                             <?php echo $cron_status['plugin_crons'] ? __('Active', 'ip-insight') : __('Inactive', 'ip-insight'); ?>
                         </span>
                     </div>
-                    
+
                     <div class="cron-item">
                         <span class="cron-label"><?php _e('Last Cron Run:', 'ip-insight'); ?></span>
                         <span class="cron-value">
                             <?php echo $cron_status['last_run'] ? esc_html($cron_status['last_run']) : __('Never', 'ip-insight'); ?>
                         </span>
                     </div>
-                    
+
                     <div class="cron-item">
                         <span class="cron-label"><?php _e('Next Scheduled:', 'ip-insight'); ?></span>
                         <span class="cron-value">
@@ -160,20 +160,20 @@ if (!defined('ABSPATH')) {
                         </span>
                     </div>
                 </div>
-                
+
                 <?php if (!$cron_status['wp_cron']) : ?>
                 <div class="cron-warning">
                     <p><strong><?php _e('Warning:', 'ip-insight'); ?></strong> <?php _e('WordPress cron is disabled. Background jobs may not run automatically.', 'ip-insight'); ?></p>
                     <p><?php _e('To enable automatic job processing, ensure DISABLE_WP_CRON is not set to true in wp-config.php.', 'ip-insight'); ?></p>
                 </div>
                 <?php endif; ?>
-                
+
                 <?php else : ?>
                 <p><?php _e('Cron status information is not available.', 'ip-insight'); ?></p>
                 <?php endif; ?>
             </div>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Scheduled Jobs', 'ip-insight'); ?></h2>
             <div id="scheduled-jobs">
@@ -206,7 +206,7 @@ if (!defined('ABSPATH')) {
             </div>
         </div>
     </div>
-    
+
     <!-- Job Details Modal -->
     <div id="job-details-modal" class="job-modal" style="display: none;">
         <div class="modal-content">
@@ -462,39 +462,39 @@ if (!defined('ABSPATH')) {
     .queue-stats {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .job-filters {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .filter-group {
         width: 100%;
     }
-    
+
     .filter-group select {
         min-width: auto;
         width: 100%;
     }
-    
+
     .filter-actions {
         width: 100%;
     }
-    
+
     .filter-actions .button {
         flex: 1;
     }
-    
+
     .scheduled-job-item {
         flex-direction: column;
         align-items: stretch;
         text-align: center;
     }
-    
+
     .job-schedule {
         text-align: center;
     }
-    
+
     .modal-content {
         width: 95%;
         max-height: 90%;
@@ -505,15 +505,15 @@ if (!defined('ABSPATH')) {
     .queue-stats {
         grid-template-columns: 1fr;
     }
-    
+
     .queue-actions {
         flex-direction: column;
     }
-    
+
     .queue-actions .button {
         width: 100%;
     }
-    
+
     .cron-item {
         flex-direction: column;
         align-items: flex-start;
@@ -526,28 +526,27 @@ if (!defined('ABSPATH')) {
 jQuery(document).ready(function($) {
     let jobsTable;
     let refreshInterval;
-    
-    // Initialize
+
+    // Initialize (manual refresh only; no auto-reload)
     loadJobs();
-    startAutoRefresh();
-    
+
     // Filter handlers
     $('#apply-filters').on('click', function() {
         loadJobs();
     });
-    
+
     $('#clear-filters').on('click', function() {
         $('#filter-status, #filter-type, #filter-date').val('');
         loadJobs();
     });
-    
+
     // Action handlers
     $('[data-action]').on('click', function(e) {
         e.preventDefault();
         const action = $(this).data('action');
         handleAction(action, $(this));
     });
-    
+
     // Job actions
     $(document).on('click', '[data-job-action]', function(e) {
         e.preventDefault();
@@ -555,32 +554,33 @@ jQuery(document).ready(function($) {
         const jobId = $(this).data('job-id');
         handleJobAction(action, jobId, $(this));
     });
-    
+
     // Modal handlers
     $('#close-modal, .modal-close').on('click', function() {
         $('#job-details-modal').hide();
     });
-    
+
     $(document).on('click', '.job-modal', function(e) {
         if (e.target === this) {
             $(this).hide();
         }
     });
-    
+
     function loadJobs() {
         const filters = {
             status: $('#filter-status').val(),
             type: $('#filter-type').val(),
             date: $('#filter-date').val()
         };
-        
+
         showLoading($('#jobs-container'));
-        
-        $.ajax({
+
+    $.ajax({
             url: '<?php echo rest_url('ipinsight/v1/jobs'); ?>',
             type: 'GET',
             headers: {
-                'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>'
+        'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>',
+        'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
             },
             data: filters,
             success: function(response) {
@@ -591,15 +591,15 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function displayJobs(jobs) {
         const $container = $('#jobs-container');
-        
+
         if (jobs.length === 0) {
             $container.html('<p><?php _e('No jobs found matching the current filters.', 'ip-insight'); ?></p>');
             return;
         }
-        
+
         let html = `
             <div class="ipinsight-table-container">
                 <table class="ipinsight-table">
@@ -616,11 +616,11 @@ jQuery(document).ready(function($) {
                     </thead>
                     <tbody>
         `;
-        
+
         jobs.forEach(function(job) {
             const statusClass = 'job-status-' + job.status;
             const progress = job.progress || 0;
-            
+
             html += `
                 <tr>
                     <td><code>${job.id}</code></td>
@@ -638,7 +638,7 @@ jQuery(document).ready(function($) {
                         <button class="button button-small" data-job-action="view" data-job-id="${job.id}">
                             <?php _e('View', 'ip-insight'); ?>
                         </button>
-                        ${(job.status === 'running' || job.status === 'pending') ? 
+                        ${(job.status === 'running' || job.status === 'pending') ?
                             `<button class="button button-small" data-job-action="cancel" data-job-id="${job.id}">
                                 <?php _e('Cancel', 'ip-insight'); ?>
                             </button>` : ''
@@ -647,20 +647,20 @@ jQuery(document).ready(function($) {
                 </tr>
             `;
         });
-        
+
         html += `
                     </tbody>
                 </table>
             </div>
         `;
-        
+
         $container.html(html);
     }
-    
+
     function handleAction(action, $button) {
         const originalText = $button.text();
         $button.prop('disabled', true).text('<?php _e('Processing...', 'ip-insight'); ?>');
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -671,7 +671,7 @@ jQuery(document).ready(function($) {
             success: function(response) {
                 if (response.success) {
                     showNotice(response.data.message || '<?php _e('Action completed successfully', 'ip-insight'); ?>', 'success');
-                    
+
                     if (action === 'refresh_jobs') {
                         loadJobs();
                     }
@@ -687,7 +687,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function handleJobAction(action, jobId, $button) {
         if (action === 'view') {
             viewJobDetails(jobId);
@@ -697,19 +697,20 @@ jQuery(document).ready(function($) {
             }
         }
     }
-    
+
     function viewJobDetails(jobId) {
         const $modal = $('#job-details-modal');
         const $body = $modal.find('.modal-body');
-        
+
         showLoading($body);
         $modal.show();
-        
-        $.ajax({
+
+    $.ajax({
             url: '<?php echo rest_url('ipinsight/v1/jobs/'); ?>' + jobId,
             type: 'GET',
             headers: {
-                'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>'
+        'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>',
+        'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
             },
             success: function(job) {
                 displayJobDetails(job, $body);
@@ -719,7 +720,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function displayJobDetails(job, $container) {
         const html = `
             <div class="job-details">
@@ -760,7 +761,7 @@ jQuery(document).ready(function($) {
                 <div class="detail-row">
                     <strong><?php _e('Statistics:', 'ip-insight'); ?></strong>
                     <div class="job-stats">
-                        ${Object.entries(job.stats).map(([key, value]) => 
+                        ${Object.entries(job.stats).map(([key, value]) =>
                             `<div><span>${key}:</span> <span>${value}</span></div>`
                         ).join('')}
                     </div>
@@ -774,19 +775,20 @@ jQuery(document).ready(function($) {
                 ` : ''}
             </div>
         `;
-        
+
         $container.html(html);
     }
-    
+
     function cancelJob(jobId, $button) {
         const originalText = $button.text();
         $button.prop('disabled', true).text('<?php _e('Cancelling...', 'ip-insight'); ?>');
-        
-        $.ajax({
+
+    $.ajax({
             url: '<?php echo rest_url('ipinsight/v1/jobs/'); ?>' + jobId + '/cancel',
             type: 'POST',
             headers: {
-                'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>'
+        'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>',
+        'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -804,13 +806,10 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
-    function startAutoRefresh() {
-        refreshInterval = setInterval(function() {
-            loadJobs();
-        }, 10000); // Refresh every 10 seconds
-    }
-    
+
+    // Auto-refresh disabled: manual refresh only via data-action="refresh_jobs"
+    function startAutoRefresh() { /* intentionally no-op */ }
+
     function showLoading($container) {
         $container.html(`
             <div class="ipinsight-loading">
@@ -819,32 +818,32 @@ jQuery(document).ready(function($) {
             </div>
         `);
     }
-    
+
     function showError($container, message) {
         $container.html(`<div class="ipinsight-error">${message}</div>`);
     }
-    
+
     function showNotice(message, type) {
         const $notice = $(`<div class="notice notice-${type} is-dismissible"><p>${message}</p></div>`);
         $('.wrap h1').after($notice);
-        
+
         setTimeout(function() {
             $notice.fadeOut();
         }, 5000);
     }
-    
+
     function getErrorMessage(xhr) {
         if (xhr.responseJSON && xhr.responseJSON.message) {
             return xhr.responseJSON.message;
         }
         return xhr.statusText || '<?php _e('Unknown error', 'ip-insight'); ?>';
     }
-    
+
     function formatDate(dateString) {
         const date = new Date(dateString);
         return date.toLocaleString();
     }
-    
+
     // Cleanup on page unload
     $(window).on('beforeunload', function() {
         if (refreshInterval) {

@@ -36,13 +36,27 @@ class Repository {
      */
     private function init_connection() {
         try {
-            // Check if database file exists
+            // Ensure directory exists and create DB if missing
             if (!file_exists($this->db_path)) {
-                ipinsight_log('Database file does not exist: ' . $this->db_path, 'warning');
-                return;
-            }
+                // Attempt to create directory and database file on the fly
+                ipinsight_secure_db_directory();
+                // Opening PDO on a non-existent sqlite file will create it
+                $this->pdo = new \PDO('sqlite:' . $this->db_path);
+                $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+                $this->pdo->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
 
-            $this->pdo = new \PDO('sqlite:' . $this->db_path);
+                // Initialize schema from schema.sql if available
+                $schema_file = IPINSIGHT_PLUGIN_DIR . 'data/schema.sql';
+                if (file_exists($schema_file)) {
+                    $schema = file_get_contents($schema_file);
+                    $this->pdo->exec($schema);
+                    ipinsight_log('SQLite database created and schema applied at: ' . $this->db_path, 'info');
+                } else {
+                    ipinsight_log('Schema file missing. Database created without schema: ' . $this->db_path, 'warning');
+                }
+            } else {
+                $this->pdo = new \PDO('sqlite:' . $this->db_path);
+            }
             $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
             $this->pdo->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
 
@@ -452,17 +466,19 @@ class Repository {
         // Check if database connection is ready
         if (!$this->is_ready()) {
             return [
+                'healthy' => false,
                 'status' => 'error',
-                'errors' => ['Database connection not available']
+                'issues' => ['Database connection not available']
             ];
         }
 
         try {
             $health = [
+                'healthy' => true,
                 'status' => 'healthy',
                 'size' => $this->get_database_size(),
                 'tables' => [],
-                'errors' => []
+                'issues' => []
             ];
 
             // Check each table (SQLite table names)
@@ -482,16 +498,18 @@ class Repository {
                     $result = $stmt->fetch();
                     $health['tables'][$table] = $result['count'] ?? 0;
                 } catch (\Exception $e) {
-                    $health['errors'][] = "Table {$table}: " . $e->getMessage();
+                    $health['issues'][] = "Table {$table}: " . $e->getMessage();
                     $health['status'] = 'error';
+                    $health['healthy'] = false;
                 }
             }
 
             return $health;
         } catch (Exception $e) {
             return [
+                'healthy' => false,
                 'status' => 'error',
-                'errors' => [$e->getMessage()]
+                'issues' => [$e->getMessage()]
             ];
         }
     }
@@ -710,21 +728,63 @@ class Repository {
     /**
      * Get jobs
      */
-    public function get_jobs($status = null, $limit = 50) {
-        $sql = "SELECT * FROM jobs";
-        $params = [];
-
-        if ($status !== null) {
-            $sql .= " WHERE status = ?";
-            $params[] = $status;
+    public function get_jobs($args = null, $limit = 50) {
+        // Support legacy signature get_jobs($status, $limit)
+        if (!is_array($args)) {
+            $status = $args;
+            $args = [];
+            if ($status !== null) {
+                $args['status'] = $status;
+            }
+            $args['limit'] = $limit;
         }
 
-        $sql .= " ORDER BY created_at DESC LIMIT ?";
-        $params[] = $limit;
+        $sql = "SELECT * FROM jobs";
+        $where = [];
+        $params = [];
+
+        // Filters
+        if (isset($args['status'])) {
+            if (is_array($args['status'])) {
+                $placeholders = implode(',', array_fill(0, count($args['status']), '?'));
+                $where[] = "status IN ($placeholders)";
+                foreach ($args['status'] as $st) { $params[] = $st; }
+            } else {
+                $where[] = "status = ?";
+                $params[] = $args['status'];
+            }
+        }
+
+        if (isset($args['type'])) {
+            $where[] = "type = ?";
+            $params[] = $args['type'];
+        }
+
+        if (isset($args['before'])) {
+            $where[] = "created_at < ?";
+            $params[] = $args['before'];
+        }
+
+        if (isset($args['after'])) {
+            $where[] = "created_at > ?";
+            $params[] = $args['after'];
+        }
+
+        if (!empty($where)) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        // Order
+        $order = isset($args['order']) ? $args['order'] : 'created_at DESC';
+        $sql .= ' ORDER BY ' . $order;
+
+        // Limit
+        $lim = isset($args['limit']) ? (int)$args['limit'] : (int)$limit;
+        if ($lim <= 0) { $lim = 50; }
+        $sql .= ' LIMIT ' . $lim;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
-
         return $stmt->fetchAll();
     }
 
@@ -842,10 +902,70 @@ class Repository {
     }
 
     /**
+     * Delete job by ID
+     */
+    public function delete_job($job_id) {
+        if (!$this->is_ready()) {
+            ipinsight_log('Database not ready for delete_job()', 'warning');
+            return false;
+        }
+
+        try {
+            $stmt = $this->pdo->prepare("DELETE FROM jobs WHERE id = ?");
+            return $stmt->execute([$job_id]);
+        } catch (\Exception $e) {
+            ipinsight_log('Failed to delete job: ' . $e->getMessage(), 'error');
+            return false;
+        }
+    }
+
+    /**
      * Get database file size
      */
     public function get_database_size() {
         return file_exists($this->db_path) ? filesize($this->db_path) : 0;
+    }
+
+    /**
+     * Get recent activity (placeholder method to prevent fatals)
+     */
+    public function get_recent_activity($limit = 10) {
+        if (!$this->is_ready()) {
+            return [];
+        }
+
+        try {
+            // Get recent jobs as activity
+            $stmt = $this->pdo->prepare(
+                "SELECT type as activity_type, status, created_at, updated_at
+                 FROM jobs
+                 ORDER BY created_at DESC
+                 LIMIT ?"
+            );
+            $stmt->execute([$limit]);
+            return $stmt->fetchAll();
+        } catch (\Exception $e) {
+            ipinsight_log('Failed to get recent activity: ' . $e->getMessage(), 'error');
+            return [];
+        }
+    }
+
+    /**
+     * Get job by ID
+     */
+    public function get_job($job_id) {
+        if (!$this->is_ready()) {
+            return null;
+        }
+
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM jobs WHERE id = ?");
+            $stmt->execute([$job_id]);
+            return $stmt->fetch();
+        } catch (\Exception $e) {
+            ipinsight_log('Failed to get job: ' . $e->getMessage(), 'error');
+            return null;
+        }
     }
 
     /**
@@ -881,6 +1001,58 @@ class Repository {
                 'status' => 'error',
                 'error' => $e->getMessage()
             ];
+        }
+    }
+
+    /**
+     * Get import statistics
+     */
+    public function get_import_statistics() {
+        if (!$this->is_ready()) {
+            return [];
+        }
+
+        try {
+            // Get total records count
+            $stmt = $this->pdo->query("SELECT COUNT(*) as total FROM ip_data");
+            $total_records = $stmt->fetch()['total'] ?? 0;
+
+            // Get job statistics
+            $stmt = $this->pdo->query("
+                SELECT
+                    COUNT(*) as total_jobs,
+                    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_jobs,
+                    SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed_jobs,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_jobs,
+                    SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) as running_jobs
+                FROM jobs
+                WHERE type = '" . IPINSIGHT_JOB_TYPE_IMPORT . "'
+            ");
+            $job_stats = $stmt->fetch();
+
+            // Get recent activity (last 30 days)
+            $thirty_days_ago = time() - (30 * 24 * 60 * 60);
+            $stmt = $this->pdo->prepare("
+                SELECT COUNT(*) as recent_imports
+                FROM jobs
+                WHERE type = ? AND created_at > ? AND status = 'completed'
+            ");
+            $stmt->execute([IPINSIGHT_JOB_TYPE_IMPORT, $thirty_days_ago]);
+            $recent_imports = $stmt->fetch()['recent_imports'] ?? 0;
+
+            return [
+                'total_records' => (int) $total_records,
+                'total_jobs' => (int) ($job_stats['total_jobs'] ?? 0),
+                'completed_jobs' => (int) ($job_stats['completed_jobs'] ?? 0),
+                'failed_jobs' => (int) ($job_stats['failed_jobs'] ?? 0),
+                'pending_jobs' => (int) ($job_stats['pending_jobs'] ?? 0),
+                'running_jobs' => (int) ($job_stats['running_jobs'] ?? 0),
+                'recent_imports' => (int) $recent_imports,
+            ];
+
+        } catch (\Exception $e) {
+            ipinsight_log('Failed to get import statistics: ' . $e->getMessage(), 'error');
+            return [];
         }
     }
 }

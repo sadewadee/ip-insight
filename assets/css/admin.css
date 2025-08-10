@@ -1,6 +1,6 @@
 /**
  * IP Insight Admin Styles
- * 
+ *
  * @package IPInsight
  */
 
@@ -542,38 +542,38 @@
     .ipinsight-widgets {
         grid-template-columns: 1fr;
     }
-    
+
     .ipinsight-dashboard-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .form-row {
         flex-direction: column;
     }
-    
+
     .result-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .bulk-summary {
         flex-direction: column;
         gap: 10px;
     }
-    
+
     .recent-lookup-item {
         flex-direction: column;
         align-items: flex-start;
     }
-    
+
     .quick-actions {
         grid-template-columns: 1fr;
     }
-    
+
     .ipinsight-widget {
         flex-direction: column;
         text-align: center;
     }
-    
+
     .widget-icon {
         font-size: 48px;
     }
@@ -583,47 +583,19 @@
     .ipinsight-card {
         padding: 15px;
     }
-    
+
     .ipinsight-widget {
         padding: 15px;
     }
-    
+
     .widget-content h3 {
         font-size: 20px;
     }
-    
+
     .form-actions .button {
         width: 100%;
         margin-bottom: 10px;
         margin-right: 0;
-    }
-}
-
-/* Dark Mode Support */
-@media (prefers-color-scheme: dark) {
-    .ipinsight-card {
-        background: #1e1e1e;
-        border-color: #444;
-        color: #e0e0e0;
-    }
-    
-    .ipinsight-widget {
-        background: #1e1e1e;
-        border-color: #444;
-    }
-    
-    .widget-content h3 {
-        color: #e0e0e0;
-    }
-    
-    .result-section {
-        background: #2a2a2a;
-        border-color: #444;
-    }
-    
-    .result-metadata {
-        background: #2a2a2a;
-        color: #b0b0b0;
     }
 }
 
@@ -634,17 +606,17 @@
     .ipinsight-loading {
         display: none;
     }
-    
+
     .ipinsight-card {
         border: 1px solid #000;
         box-shadow: none;
         page-break-inside: avoid;
     }
-    
+
     .ipinsight-widgets {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .ipinsight-dashboard-grid {
         grid-template-columns: 1fr;
     }

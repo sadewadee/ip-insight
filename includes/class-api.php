@@ -1,7 +1,7 @@
 <?php
 /**
  * REST API Service
- * 
+ *
  * @package IPInsight
  */
 
@@ -12,25 +12,24 @@ if (!defined('ABSPATH')) {
 }
 
 class API {
-    
+
     private $namespace;
     private $version;
     private $repository;
     private $geoip;
     private $enrich;
     private $validator;
-    
+
     public function __construct() {
         $this->namespace = IPINSIGHT_API_NAMESPACE;
-        $this->version = 'v1';
         $this->repository = ipinsight()->get_service('repository');
         $this->geoip = ipinsight()->get_service('geoip');
         $this->enrich = ipinsight()->get_service('enrich');
         $this->validator = ipinsight()->get_service('validator');
-        
+
         $this->init();
     }
-    
+
     /**
      * Initialize API
      */
@@ -38,13 +37,13 @@ class API {
         add_action('rest_api_init', [$this, 'register_routes']);
         add_filter('rest_pre_serve_request', [$this, 'handle_cors'], 10, 4);
     }
-    
+
     /**
      * Register REST API routes
      */
     public function register_routes() {
-        $namespace = $this->namespace . '/' . $this->version;
-        
+        $namespace = $this->namespace;
+
         // Single IP lookup
         register_rest_route($namespace, '/lookup/(?P<ip>[^/]+)', [
             'methods' => 'GET',
@@ -66,7 +65,7 @@ class API {
                 ],
             ],
         ]);
-        
+
         // Bulk IP lookup
         register_rest_route($namespace, '/lookup/bulk', [
             'methods' => 'POST',
@@ -84,39 +83,41 @@ class API {
                 ],
             ],
         ]);
-        
+
         // Statistics
         register_rest_route($namespace, '/stats', [
             'methods' => 'GET',
             'callback' => [$this, 'get_statistics'],
             'permission_callback' => [$this, 'check_admin_permission'],
         ]);
-        
+
         // Provider status
         register_rest_route($namespace, '/providers', [
             'methods' => 'GET',
             'callback' => [$this, 'get_providers'],
             'permission_callback' => [$this, 'check_admin_permission'],
         ]);
-        
+
         // Import data
         register_rest_route($namespace, '/import', [
             'methods' => 'POST',
             'callback' => [$this, 'import_data'],
             'permission_callback' => [$this, 'check_admin_permission'],
         ]);
-        
+
         // Jobs management
         register_rest_route($namespace, '/jobs', [
             'methods' => 'GET',
             'callback' => [$this, 'get_jobs'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            // Logged-in users allowed; admins bypass rate limiting
+            'permission_callback' => [$this, 'check_user_permission'],
         ]);
-        
-        register_rest_route($namespace, '/jobs/(?P<id>\d+)', [
+
+        register_rest_route($namespace, '/jobs/(?P<id>\\d+)', [
             'methods' => 'GET',
             'callback' => [$this, 'get_job'],
-            'permission_callback' => [$this, 'check_admin_permission'],
+            // Logged-in users allowed; admins bypass rate limiting
+            'permission_callback' => [$this, 'check_user_permission'],
             'args' => [
                 'id' => [
                     'required' => true,
@@ -124,7 +125,7 @@ class API {
                 ],
             ],
         ]);
-        
+
         register_rest_route($namespace, '/jobs/(?P<id>\d+)/cancel', [
             'methods' => 'POST',
             'callback' => [$this, 'cancel_job'],
@@ -136,7 +137,7 @@ class API {
                 ],
             ],
         ]);
-        
+
         // Health check
         register_rest_route($namespace, '/health', [
             'methods' => 'GET',
@@ -144,54 +145,60 @@ class API {
             'permission_callback' => '__return_true',
         ]);
     }
-    
+
     /**
      * Handle CORS
      */
     public function handle_cors($served, $result, $request, $server) {
         $origin = get_http_origin();
         $allowed_origins = ipinsight_get_option('cors_origins', []);
-        
+
         if (empty($allowed_origins)) {
             return $served;
         }
-        
+
         if (in_array($origin, $allowed_origins) || in_array('*', $allowed_origins)) {
             header('Access-Control-Allow-Origin: ' . $origin);
             header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Authorization, X-WP-Nonce');
             header('Access-Control-Allow-Credentials: true');
         }
-        
+
         if ($request->get_method() === 'OPTIONS') {
             status_header(200);
             exit;
         }
-        
+
         return $served;
     }
-    
+
     /**
      * Check API permission
      */
     public function check_api_permission($request) {
-        // Check rate limiting
+        // Admins get unlimited access (skip rate limiting)
+        if (is_user_logged_in() && current_user_can('manage_options')) {
+            return true;
+        }
+
+        // Check rate limiting for non-admin users
         $client_ip = ipinsight_get_client_ip();
-        
-        if (!ipinsight_check_rate_limit('api_lookup', $client_ip)) {
+        $rate_key = 'api_lookup_' . $client_ip;
+
+        if (ipinsight_check_rate_limit($rate_key, 60, 3600)) { // 60 requests per hour for anonymous users
             return new \WP_Error(
                 'rate_limit_exceeded',
                 __('Rate limit exceeded. Please try again later.', 'ip-insight'),
                 ['status' => 429]
             );
         }
-        
+
         // Check API key if required
         $require_api_key = ipinsight_get_option('require_api_key', false);
-        
+
         if ($require_api_key) {
             $api_key = $request->get_header('X-API-Key') ?: $request->get_param('api_key');
-            
+
             if (empty($api_key)) {
                 return new \WP_Error(
                     'missing_api_key',
@@ -199,9 +206,9 @@ class API {
                     ['status' => 401]
                 );
             }
-            
+
             $valid_keys = ipinsight_get_option('api_keys', []);
-            
+
             if (!in_array($api_key, $valid_keys)) {
                 return new \WP_Error(
                     'invalid_api_key',
@@ -210,10 +217,10 @@ class API {
                 );
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Check admin permission
      */
@@ -225,10 +232,38 @@ class API {
                 ['status' => 403]
             );
         }
-        
+
         return true;
     }
-    
+
+    /**
+     * Check logged-in user permission (more flexible than admin-only)
+     */
+    public function check_user_permission($request) {
+        // Allow logged-in users
+        if (is_user_logged_in()) {
+            // Admins get unlimited access (no rate limiting)
+            if (current_user_can('manage_options')) {
+                return true;
+            }
+
+            // Regular logged-in users still get rate limited but more lenient
+            $rate_key = 'api_user_' . get_current_user_id();
+            if (ipinsight_check_rate_limit($rate_key, 200, 3600)) { // 200 requests per hour for logged-in users
+                return new \WP_Error(
+                    'rate_limit_exceeded',
+                    __('Rate limit exceeded. Please try again later.', 'ip-insight'),
+                    ['status' => 429]
+                );
+            }
+
+            return true;
+        }
+
+        // Fall back to API key check for non-logged-in users
+        return $this->check_api_permission($request);
+    }
+
     /**
      * Lookup single IP
      */
@@ -236,11 +271,11 @@ class API {
         $ip = $request->get_param('ip');
         $enrich = $request->get_param('enrich');
         $format = $request->get_param('format');
-        
+
         try {
             // Get IP data
             $data = $this->geoip->get_ip_info($ip, $enrich);
-            
+
             if (empty($data)) {
                 return new \WP_Error(
                     'ip_not_found',
@@ -248,18 +283,18 @@ class API {
                     ['status' => 404]
                 );
             }
-            
+
             // Update lookup stats
             $this->repository->update_daily_stats(current_time('Y-m-d'), 'lookups_count', 1, true);
-            
+
             // Format response
             $response = $this->format_ip_response($data, $format);
-            
+
             return rest_ensure_response($response);
-            
+
         } catch (\Exception $e) {
             ipinsight_log('API lookup error: ' . $e->getMessage(), 'error');
-            
+
             return new \WP_Error(
                 'lookup_failed',
                 __('Failed to lookup IP address.', 'ip-insight'),
@@ -267,35 +302,35 @@ class API {
             );
         }
     }
-    
+
     /**
      * Bulk IP lookup
      */
     public function bulk_lookup($request) {
         $ips = $request->get_param('ips');
         $enrich = $request->get_param('enrich');
-        
+
         $results = [];
         $errors = [];
-        
+
         foreach ($ips as $ip) {
             try {
                 $data = $this->geoip->get_ip_info($ip, $enrich);
-                
+
                 if ($data) {
                     $results[$ip] = $this->format_ip_response($data);
                 } else {
                     $errors[$ip] = __('IP address not found.', 'ip-insight');
                 }
-                
+
             } catch (\Exception $e) {
                 $errors[$ip] = $e->getMessage();
             }
         }
-        
+
         // Update lookup stats
         $this->repository->update_daily_stats(current_time('Y-m-d'), 'lookups_count', count($ips), true);
-        
+
         $response = [
             'results' => $results,
             'errors' => $errors,
@@ -303,10 +338,10 @@ class API {
             'successful' => count($results),
             'failed' => count($errors),
         ];
-        
+
         return rest_ensure_response($response);
     }
-    
+
     /**
      * Get statistics
      */
@@ -314,28 +349,28 @@ class API {
         if (!$this->repository) {
             return new \WP_Error('service_unavailable', 'Repository service unavailable', ['status' => 503]);
         }
-        
+
         $stats = $this->repository->get_database_statistics();
         $provider_stats = $this->enrich ? $this->enrich->get_provider_status() : [];
-        
+
         $response = [
             'database' => $stats,
             'providers' => $provider_stats,
             'daily_stats' => $this->repository->get_daily_stats(current_time('Y-m-d')),
             'cache_stats' => $this->get_cache_statistics(),
         ];
-        
+
         return rest_ensure_response($response);
     }
-    
+
     /**
      * Get providers
      */
     public function get_providers($request) {
         $providers = $this->repository->get_active_providers();
-        
+
         $response = [];
-        
+
         foreach ($providers as $provider) {
             $response[] = [
                 'type' => $provider['type'],
@@ -349,16 +384,16 @@ class API {
                 'health_status' => $provider['health_status'],
             ];
         }
-        
+
         return rest_ensure_response($response);
     }
-    
+
     /**
      * Import data
      */
     public function import_data($request) {
         $ingest = ipinsight()->get_service('ingest');
-        
+
         if (!$ingest) {
             return new \WP_Error(
                 'service_unavailable',
@@ -366,9 +401,9 @@ class API {
                 ['status' => 503]
             );
         }
-        
+
         $files = $request->get_file_params();
-        
+
         if (empty($files['file'])) {
             return new \WP_Error(
                 'missing_file',
@@ -376,12 +411,12 @@ class API {
                 ['status' => 400]
             );
         }
-        
+
         try {
             $result = $ingest->import_csv_file($files['file']);
-            
+
             return rest_ensure_response($result);
-            
+
         } catch (\Exception $e) {
             return new \WP_Error(
                 'import_failed',
@@ -390,7 +425,7 @@ class API {
             );
         }
     }
-    
+
     /**
      * Get jobs
      */
@@ -402,21 +437,21 @@ class API {
                 ['status' => 503]
             );
         }
-        
+
         $status = $request->get_param('status');
         $type = $request->get_param('type');
         $limit = $request->get_param('limit') ?: 50;
-        
+
         $args = ['limit' => $limit];
-        
+
         if ($status) {
             $args['status'] = $status;
         }
-        
+
         if ($type) {
             $args['type'] = $type;
         }
-        
+
         if (!$this->repository) {
             return new \WP_Error(
                 'service_unavailable',
@@ -424,7 +459,7 @@ class API {
                 ['status' => 503]
             );
         }
-        
+
         try {
             $jobs = $this->repository->get_jobs($args);
             return rest_ensure_response($jobs);
@@ -436,13 +471,13 @@ class API {
             );
         }
     }
-    
+
     /**
      * Get single job
      */
     public function get_job($request) {
         $job_id = $request->get_param('id');
-        
+
         if (!$this->repository) {
             return new \WP_Error(
                 'service_unavailable',
@@ -450,7 +485,7 @@ class API {
                 ['status' => 503]
             );
         }
-        
+
         try {
             $job = $this->repository->get_job($job_id);
         } catch (\Exception $e) {
@@ -460,7 +495,7 @@ class API {
                 ['status' => 500]
             );
         }
-        
+
         if (!$job) {
             return new \WP_Error(
                 'job_not_found',
@@ -468,16 +503,16 @@ class API {
                 ['status' => 404]
             );
         }
-        
+
         return rest_ensure_response($job);
     }
-    
+
     /**
      * Cancel job
      */
     public function cancel_job($request) {
         $job_id = $request->get_param('id');
-        
+
         if (!$this->repository) {
             return new \WP_Error(
                 'service_unavailable',
@@ -485,7 +520,7 @@ class API {
                 ['status' => 503]
             );
         }
-        
+
         try {
             $job = $this->repository->get_job($job_id);
         } catch (\Exception $e) {
@@ -495,7 +530,7 @@ class API {
                 ['status' => 500]
             );
         }
-        
+
         if (!$job) {
             return new \WP_Error(
                 'job_not_found',
@@ -503,7 +538,7 @@ class API {
                 ['status' => 404]
             );
         }
-        
+
         if ($job['status'] !== IPINSIGHT_JOB_STATUS_PENDING && $job['status'] !== IPINSIGHT_JOB_STATUS_RUNNING) {
             return new \WP_Error(
                 'job_not_cancellable',
@@ -511,12 +546,12 @@ class API {
                 ['status' => 400]
             );
         }
-        
+
         $updated = $this->repository->update_job($job_id, [
             'status' => IPINSIGHT_JOB_STATUS_CANCELLED,
             'completed_at' => ipinsight_time(),
         ]);
-        
+
         if ($updated) {
             return rest_ensure_response(['success' => true, 'message' => __('Job cancelled successfully.', 'ip-insight')]);
         } else {
@@ -527,13 +562,13 @@ class API {
             );
         }
     }
-    
+
     /**
      * Health check
      */
     public function health_check($request) {
         $database_health = ['status' => 'error', 'message' => 'Repository unavailable'];
-        
+
         if ($this->repository && method_exists($this->repository, 'check_database_health')) {
             try {
                 $database_health = $this->repository->check_database_health();
@@ -541,7 +576,7 @@ class API {
                 $database_health = ['status' => 'error', 'message' => 'Database check failed: ' . $e->getMessage()];
             }
         }
-        
+
         $health = [
             'status' => 'ok',
             'timestamp' => current_time('c'),
@@ -549,11 +584,11 @@ class API {
             'database' => $database_health,
             'providers' => [],
         ];
-        
+
         // Check providers
         if ($this->enrich) {
             $provider_status = $this->enrich->get_provider_status();
-            
+
             foreach ($provider_status as $type => $status) {
                 $health['providers'][$type] = [
                     'enabled' => $status['enabled'],
@@ -562,17 +597,17 @@ class API {
                 ];
             }
         }
-        
+
         // Overall health status
         if (!$health['database']['healthy']) {
             $health['status'] = 'error';
         } elseif (empty($health['providers']) || !array_filter($health['providers'], function($p) { return $p['healthy']; })) {
             $health['status'] = 'warning';
         }
-        
+
         return rest_ensure_response($health);
     }
-    
+
     /**
      * Format IP response
      */
@@ -599,15 +634,15 @@ class API {
             'last_updated' => $data['last_updated'],
             'source' => $data['source'],
         ];
-        
+
         // Remove null values
         $response = array_filter($response, function($value) {
             return $value !== null;
         });
-        
+
         return $response;
     }
-    
+
     /**
      * Get cache statistics
      */
@@ -621,14 +656,14 @@ class API {
                 'error' => 'Repository service unavailable'
             ];
         }
-        
+
         $today = current_time('Y-m-d');
         $stats = $this->repository->get_daily_stats($today);
-        
+
         $cache_hits = $stats['cache_hit'] ?? 0;
         $cache_misses = $stats['cache_miss'] ?? 0;
         $total_requests = $cache_hits + $cache_misses;
-        
+
         return [
             'hits' => $cache_hits,
             'misses' => $cache_misses,
@@ -636,21 +671,21 @@ class API {
             'hit_rate' => $total_requests > 0 ? round(($cache_hits / $total_requests) * 100, 2) : 0,
         ];
     }
-    
+
     /**
      * Validate IP parameter
      */
     public function validate_ip_param($value, $request, $param) {
         return $this->validator->validate_ip($value);
     }
-    
+
     /**
      * Sanitize IP parameter
      */
     public function sanitize_ip_param($value, $request, $param) {
         return $this->validator->sanitize_ip($value);
     }
-    
+
     /**
      * Validate bulk IPs
      */
@@ -658,20 +693,20 @@ class API {
         if (!is_array($value)) {
             return false;
         }
-        
+
         if (count($value) > 100) {
             return false; // Limit bulk requests
         }
-        
+
         foreach ($value as $ip) {
             if (!$this->validator->validate_ip($ip)) {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Sanitize bulk IPs
      */
@@ -679,31 +714,31 @@ class API {
         if (!is_array($value)) {
             return [];
         }
-        
+
         return array_map([$this->validator, 'sanitize_ip'], $value);
     }
-    
+
     /**
      * Validate boolean parameter
      */
     public function validate_boolean_param($value, $request, $param) {
         return is_bool($value) || in_array($value, ['true', 'false', '1', '0', 1, 0], true);
     }
-    
+
     /**
      * Validate format parameter
      */
     public function validate_format_param($value, $request, $param) {
         return in_array($value, ['json', 'xml', 'csv']);
     }
-    
+
     /**
      * Validate job ID
      */
     public function validate_job_id($value, $request, $param) {
         return is_numeric($value) && $value > 0;
     }
-    
+
     /**
      * Get API documentation
      */

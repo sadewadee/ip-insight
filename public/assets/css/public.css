@@ -1,6 +1,6 @@
 /**
  * IP Insight Public Styles
- * 
+ *
  * @package IPInsight
  */
 
@@ -228,26 +228,26 @@
     .ip-lookup-form .form-group {
         flex-direction: column;
     }
-    
+
     .ip-lookup-form .ip-input,
     .ip-lookup-form .ip-lookup-btn {
         width: 100%;
     }
-    
+
     .stats-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .ip-insight-table td.label {
         width: 40%;
         min-width: 100px;
     }
-    
+
     .ip-insight-list li {
         flex-direction: column;
         align-items: flex-start;
     }
-    
+
     .ip-insight-list li strong {
         margin-bottom: 4px;
         min-width: auto;
@@ -259,57 +259,18 @@
     .ip-insight-list {
         font-size: 14px;
     }
-    
+
     .ip-insight-table td,
     .ip-insight-list li {
         padding: 10px 12px;
     }
-    
+
     .stat-item {
         padding: 15px;
     }
-    
+
     .stat-value {
         font-size: 20px;
-    }
-}
-
-/* Dark Mode Support */
-@media (prefers-color-scheme: dark) {
-    .ip-insight-table,
-    .ip-insight-list,
-    .stat-item {
-        background: #2d3748;
-        color: #e2e8f0;
-    }
-    
-    .ip-insight-table td.label {
-        background: #4a5568;
-        color: #e2e8f0;
-    }
-    
-    .ip-insight-table td {
-        border-bottom-color: #4a5568;
-    }
-    
-    .ip-insight-list li {
-        border-bottom-color: #4a5568;
-    }
-    
-    .ip-insight-json {
-        background: #2d3748;
-        border-color: #4a5568;
-        color: #e2e8f0;
-    }
-    
-    .ip-lookup-form .ip-input {
-        background: #2d3748;
-        border-color: #4a5568;
-        color: #e2e8f0;
-    }
-    
-    .ip-lookup-form .ip-input:focus {
-        border-color: #63b3ed;
     }
 }
 
@@ -319,14 +280,14 @@
     .ip-lookup-btn {
         display: none;
     }
-    
+
     .ip-insight-table,
     .ip-insight-list,
     .ip-insight-stats {
         box-shadow: none;
         border: 1px solid #ddd;
     }
-    
+
     .stat-item {
         break-inside: avoid;
     }

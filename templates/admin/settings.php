@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Settings Template
- * 
+ *
  * @package IPInsight
  */
 
@@ -15,26 +15,26 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
 
 <div class="wrap ipinsight-admin">
     <h1><?php _e('IP Insight Settings', 'ip-insight'); ?></h1>
-    
+
     <!-- Settings Tabs -->
     <nav class="nav-tab-wrapper">
-        <a href="?page=ipinsight-settings&tab=general" class="nav-tab <?php echo $current_tab === 'general' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-settings&tab=general" class="nav-tab <?php echo $current_tab === 'general' ? 'nav-tab-active' : ''; ?>">
             <?php _e('General', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-settings&tab=providers" class="nav-tab <?php echo $current_tab === 'providers' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-settings&tab=providers" class="nav-tab <?php echo $current_tab === 'providers' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Providers', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-settings&tab=api" class="nav-tab <?php echo $current_tab === 'api' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-settings&tab=api" class="nav-tab <?php echo $current_tab === 'api' ? 'nav-tab-active' : ''; ?>">
             <?php _e('API', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-settings&tab=performance" class="nav-tab <?php echo $current_tab === 'performance' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-settings&tab=performance" class="nav-tab <?php echo $current_tab === 'performance' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Performance', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-settings&tab=security" class="nav-tab <?php echo $current_tab === 'security' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-settings&tab=security" class="nav-tab <?php echo $current_tab === 'security' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Security', 'ip-insight'); ?>
         </a>
     </nav>
-    
+
     <form method="post" action="options.php">
         <?php
         switch ($current_tab) {
@@ -60,12 +60,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 break;
         }
         ?>
-        
+
         <!-- General Settings Tab -->
         <?php if ($current_tab === 'general') : ?>
         <div class="ipinsight-card">
             <h2><?php _e('General Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -79,7 +79,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('When enabled, detailed logs will be written to the debug log file.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_default_ttl"><?php _e('Default Cache TTL', 'ip-insight'); ?></label>
@@ -89,7 +89,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Default cache time-to-live in seconds (300-2592000). Default: 86400 (24 hours)', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_cleanup_interval"><?php _e('Cleanup Interval', 'ip-insight'); ?></label>
@@ -103,7 +103,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('How often to clean up old data and logs.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_data_retention"><?php _e('Data Retention', 'ip-insight'); ?></label>
@@ -113,7 +113,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Number of days to keep old data (7-365). Default: 90 days', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_log_retention"><?php _e('Log Retention', 'ip-insight'); ?></label>
@@ -126,12 +126,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
             </table>
         </div>
         <?php endif; ?>
-        
+
         <!-- Provider Settings Tab -->
         <?php if ($current_tab === 'providers') : ?>
         <div class="ipinsight-card">
             <h2><?php _e('IP-API.com Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -144,7 +144,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_ipapi_key"><?php _e('API Key', 'ip-insight'); ?></label>
@@ -155,7 +155,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <button type="button" class="button test-provider" data-provider="ipapi"><?php _e('Test Connection', 'ip-insight'); ?></button>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_ipapi_priority"><?php _e('Priority', 'ip-insight'); ?></label>
@@ -167,10 +167,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('MaxMind Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -183,7 +183,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_maxmind_license"><?php _e('License Key', 'ip-insight'); ?></label>
@@ -194,7 +194,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <button type="button" class="button test-provider" data-provider="maxmind"><?php _e('Test Connection', 'ip-insight'); ?></button>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_maxmind_priority"><?php _e('Priority', 'ip-insight'); ?></label>
@@ -204,7 +204,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Provider priority (1 = highest priority)', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_maxmind_auto_update"><?php _e('Auto Update', 'ip-insight'); ?></label>
@@ -219,10 +219,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Provider Quotas & Rate Limits', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -233,7 +233,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Daily request limit for IP-API. Free: 1000, Pro: varies', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_ipapi_rate_limit"><?php _e('IP-API Rate Limit', 'ip-insight'); ?></label>
@@ -244,7 +244,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                     </td>
                 </tr>
             </table>
-            
+
             <div class="quota-actions">
                 <button type="button" class="button reset-quota" data-provider="ipapi">
                     <?php _e('Reset IP-API Quota', 'ip-insight'); ?>
@@ -255,12 +255,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
             </div>
         </div>
         <?php endif; ?>
-        
+
         <!-- API Settings Tab -->
         <?php if ($current_tab === 'api') : ?>
         <div class="ipinsight-card">
             <h2><?php _e('REST API Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -273,7 +273,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_api_key"><?php _e('API Key', 'ip-insight'); ?></label>
@@ -284,7 +284,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('API key required for external access to the REST API.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_api_rate_limit"><?php _e('API Rate Limit', 'ip-insight'); ?></label>
@@ -294,7 +294,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Maximum requests per hour per IP address.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_cors_enabled"><?php _e('Enable CORS', 'ip-insight'); ?></label>
@@ -306,7 +306,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_cors_origins"><?php _e('Allowed Origins', 'ip-insight'); ?></label>
@@ -318,32 +318,32 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('API Endpoints', 'ip-insight'); ?></h2>
             <p><?php _e('The following REST API endpoints are available:', 'ip-insight'); ?></p>
-            
+
             <div class="api-endpoints">
                 <div class="endpoint">
                     <code>GET /wp-json/ipinsight/v1/lookup/{ip}</code>
                     <p><?php _e('Lookup a single IP address', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="endpoint">
                     <code>POST /wp-json/ipinsight/v1/lookup/bulk</code>
                     <p><?php _e('Lookup multiple IP addresses', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="endpoint">
                     <code>GET /wp-json/ipinsight/v1/stats</code>
                     <p><?php _e('Get database statistics', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="endpoint">
                     <code>GET /wp-json/ipinsight/v1/providers</code>
                     <p><?php _e('Get provider status', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="endpoint">
                     <code>GET /wp-json/ipinsight/v1/health</code>
                     <p><?php _e('Health check endpoint', 'ip-insight'); ?></p>
@@ -351,12 +351,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
             </div>
         </div>
         <?php endif; ?>
-        
+
         <!-- Performance Settings Tab -->
         <?php if ($current_tab === 'performance') : ?>
         <div class="ipinsight-card">
             <h2><?php _e('Cache Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -369,7 +369,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_cache_ttl"><?php _e('Cache TTL', 'ip-insight'); ?></label>
@@ -379,7 +379,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Cache time-to-live in seconds (300-86400).', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_cache_size"><?php _e('Max Cache Size', 'ip-insight'); ?></label>
@@ -391,10 +391,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Database Settings', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -405,7 +405,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Number of records to process in each batch operation.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_vacuum_interval"><?php _e('Database Vacuum', 'ip-insight'); ?></label>
@@ -421,10 +421,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Background Jobs', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -437,7 +437,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_job_timeout"><?php _e('Job Timeout', 'ip-insight'); ?></label>
@@ -447,7 +447,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Maximum time in seconds for a job to run.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_max_concurrent_jobs"><?php _e('Max Concurrent Jobs', 'ip-insight'); ?></label>
@@ -460,12 +460,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
             </table>
         </div>
         <?php endif; ?>
-        
+
         <!-- Security Settings Tab -->
         <?php if ($current_tab === 'security') : ?>
         <div class="ipinsight-card">
             <h2><?php _e('Access Control', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -478,7 +478,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_allowed_roles"><?php _e('Allowed Roles', 'ip-insight'); ?></label>
@@ -499,10 +499,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Data Privacy', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -515,7 +515,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_gdpr_compliance"><?php _e('GDPR Compliance', 'ip-insight'); ?></label>
@@ -528,7 +528,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         <p class="description"><?php _e('Automatically delete personal data after retention period.', 'ip-insight'); ?></p>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_data_export"><?php _e('Data Export', 'ip-insight'); ?></label>
@@ -542,10 +542,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                 </tr>
             </table>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Security Logging', 'ip-insight'); ?></h2>
-            
+
             <table class="form-table">
                 <tr>
                     <th scope="row">
@@ -558,7 +558,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
                         </label>
                     </td>
                 </tr>
-                
+
                 <tr>
                     <th scope="row">
                         <label for="ipinsight_log_failed_requests"><?php _e('Log Failed Requests', 'ip-insight'); ?></label>
@@ -573,7 +573,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
             </table>
         </div>
         <?php endif; ?>
-        
+
         <?php submit_button(); ?>
     </form>
 </div>
@@ -646,18 +646,18 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'genera
         width: 100%;
         padding: 10px 0;
     }
-    
+
     .form-table th {
         border-bottom: none;
         padding-bottom: 5px;
     }
-    
+
     .quota-actions {
         display: flex;
         flex-direction: column;
         gap: 10px;
     }
-    
+
     .quota-actions .button {
         margin-right: 0;
         width: 100%;
@@ -674,15 +674,15 @@ jQuery(document).ready(function($) {
             $('#ipinsight_api_key').val(newKey);
         }
     });
-    
+
     // Test provider connections
     $('.test-provider').on('click', function() {
         const provider = $(this).data('provider');
         const $button = $(this);
         const originalText = $button.text();
-        
+
         $button.prop('disabled', true).text('<?php _e('Testing...', 'ip-insight'); ?>');
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -706,16 +706,16 @@ jQuery(document).ready(function($) {
             }
         });
     });
-    
+
     // Reset provider quotas
     $('.reset-quota').on('click', function() {
         const provider = $(this).data('provider');
         const $button = $(this);
-        
+
         if (confirm('<?php _e('Are you sure you want to reset the quota for this provider?', 'ip-insight'); ?>')) {
             const originalText = $button.text();
             $button.prop('disabled', true).text('<?php _e('Resetting...', 'ip-insight'); ?>');
-            
+
             $.ajax({
                 url: ajaxurl,
                 type: 'POST',
@@ -740,7 +740,7 @@ jQuery(document).ready(function($) {
             });
         }
     });
-    
+
     function generateApiKey() {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         let result = '';
@@ -749,11 +749,11 @@ jQuery(document).ready(function($) {
         }
         return result;
     }
-    
+
     function showNotice(message, type) {
         const $notice = $(`<div class="notice notice-${type} is-dismissible"><p>${message}</p></div>`);
         $('.wrap h1').after($notice);
-        
+
         setTimeout(function() {
             $notice.fadeOut();
         }, 5000);

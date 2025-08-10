@@ -1,6 +1,6 @@
 /**
  * IP Insight Admin JavaScript
- * 
+ *
  * @package IPInsight
  */
 
@@ -11,6 +11,8 @@
     let ipInsight = {
         ajaxUrl: ipinsight_admin.ajax_url,
         nonce: ipinsight_admin.nonce,
+        // REST cookie auth nonce for X-WP-Nonce header
+        rest_nonce: ipinsight_admin.rest_nonce,
         apiUrl: ipinsight_admin.api_url,
         apiKey: ipinsight_admin.api_key,
         currentPage: ipinsight_admin.current_page,
@@ -36,10 +38,10 @@
         $('.nav-tab').on('click', function(e) {
             // For settings and tools pages, allow normal navigation
             const href = $(this).attr('href');
-            if (href && (href.includes('ipinsight-settings') || href.includes('ipinsight-tools'))) {
+            if (href && (href.includes('ip-insight-settings') || href.includes('ip-insight-tools'))) {
                 return true; // Allow normal navigation
             }
-            
+
             // For other tabs, use AJAX switching
             e.preventDefault();
             const tab = $(this).data('tab');
@@ -114,8 +116,31 @@
 
         $importForm.on('submit', function(e) {
             e.preventDefault();
-            const formData = new FormData(this);
-            performImport(formData, $progressContainer);
+            // Prevent other submit handlers (like generic handler) from firing
+            e.stopImmediatePropagation();
+            const file = $fileInput[0].files[0];
+            if (!file) {
+                showError($progressContainer, 'Please select a file.');
+                return;
+            }
+
+            const options = {
+                source: $('#import-source').val() || '',
+                batch_size: $('#import-batch-size').val() || 100,
+                overwrite: $('#import-overwrite').is(':checked') ? 1 : 0,
+                background: $('#import-background').is(':checked') ? 1 : 0
+            };
+
+            // Use chunked upload for files > 8MB to bypass server limits
+            const CHUNKED_THRESHOLD = 8 * 1024 * 1024;
+            if (file.size > CHUNKED_THRESHOLD) {
+                performChunkedImport(file, options, $progressContainer);
+            } else {
+                const formData = new FormData(this);
+                // Ensure admin-ajax gets the correct action
+                formData.append('action', 'ipinsight_import_csv');
+                performImport(formData, $progressContainer);
+            }
         });
 
         // File input validation
@@ -125,15 +150,108 @@
     }
 
     /**
+     * Chunked upload flow for large CSV files
+     */
+    async function performChunkedImport(file, options, $container) {
+        showUploadProgress($container, 'Initializing upload...');
+
+        try {
+            // 1) Init session
+            const initRes = await $.post(ipInsight.ajaxUrl, {
+                action: 'ipinsight_upload_init',
+                nonce: ipInsight.nonce,
+                filename: file.name,
+                filesize: file.size
+            });
+
+            if (!initRes.success) {
+                showError($container, initRes.data?.message || 'Failed to initialize upload');
+                return;
+            }
+
+            const uploadId = initRes.data.upload_id;
+            const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB
+            let offset = 0;
+
+            while (offset < file.size) {
+                const chunk = file.slice(offset, offset + CHUNK_SIZE);
+                const fd = new FormData();
+                fd.append('action', 'ipinsight_upload_chunk');
+                fd.append('nonce', ipInsight.nonce);
+                fd.append('upload_id', uploadId);
+                fd.append('offset', offset);
+                fd.append('chunk', chunk, file.name + '.part');
+
+                const res = await $.ajax({
+                    url: ipInsight.ajaxUrl,
+                    method: 'POST',
+                    data: fd,
+                    processData: false,
+                    contentType: false
+                });
+
+                if (!res.success) {
+                    showError($container, res.data?.message || 'Chunk upload failed');
+                    return;
+                }
+
+                offset += chunk.size;
+                updateUploadProgress($container, Math.min(100, Math.round((offset / file.size) * 100)));
+            }
+
+            // 3) Complete and enqueue import job
+            const completeRes = await $.post(ipInsight.ajaxUrl, {
+                action: 'ipinsight_upload_complete',
+                nonce: ipInsight.nonce,
+                upload_id: uploadId,
+                source: options.source,
+                batch_size: options.batch_size,
+                overwrite: options.overwrite,
+                background: options.background
+            });
+
+            if (!completeRes.success) {
+                showError($container, completeRes.data?.message || 'Failed to finalize upload');
+                return;
+            }
+
+            const jobId = completeRes.data.job_id;
+            showImportProgress(jobId, $container);
+        } catch (err) {
+            const message = (err && err.responseJSON && err.responseJSON.message) ? err.responseJSON.message : (err.statusText || 'Upload failed');
+            showError($container, 'Upload failed: ' + message);
+        }
+    }
+
+    function showUploadProgress($container, text) {
+        const html = `
+            <div class="import-progress">
+                <h4>${text || 'Uploading file...'}</h4>
+                <div class="import-progress-bar">
+                    <div class="import-progress-fill" style="width: 0%"></div>
+                </div>
+                <p class="progress-text">Uploading...</p>
+            </div>
+        `;
+        $container.show().html(html);
+    }
+
+    function updateUploadProgress($container, percent) {
+        $container.find('.import-progress-fill').css('width', percent + '%');
+        $container.find('.progress-text').text('Uploading... ' + percent + '%');
+    }
+
+    /**
      * Initialize job management
      */
     function initializeJobs() {
         const $jobsContainer = $('#jobs-container');
-        
+
         // Load jobs on page load
         if ($jobsContainer.length) {
             loadJobs($jobsContainer);
-            startJobMonitoring();
+            // Auto-monitoring disabled to avoid continuous refresh
+            // Use the Refresh button to reload manually
         }
 
         // Handle job actions
@@ -142,6 +260,48 @@
             const action = $(this).data('job-action');
             const jobId = $(this).data('job-id');
             handleJobAction(action, jobId);
+        });
+
+        // Manual refresh button
+        $('.queue-actions [data-action="refresh_jobs"]').on('click', function(e) {
+            e.preventDefault();
+            loadJobs($jobsContainer);
+        });
+
+        // Clear completed jobs
+        $('.queue-actions [data-action="clear_completed_jobs"]').on('click', function(e) {
+            e.preventDefault();
+            $.post(ipInsight.ajaxUrl, {
+                action: 'ipinsight_clear_completed_jobs',
+                nonce: ipInsight.nonce
+            }).done(function(res){
+                if (res.success) {
+                    showNotice(res.data.message || 'Completed jobs cleared', 'success');
+                    loadJobs($jobsContainer);
+                } else {
+                    showNotice(res.data?.message || 'Failed to clear jobs', 'error');
+                }
+            }).fail(function(xhr){
+                showNotice('Failed to clear jobs: ' + getErrorMessage(xhr), 'error');
+            });
+        });
+
+        // Test cron (process pending now)
+        $('.queue-actions [data-action="test_cron"]').on('click', function(e) {
+            e.preventDefault();
+            $.post(ipInsight.ajaxUrl, {
+                action: 'ipinsight_test_cron',
+                nonce: ipInsight.nonce
+            }).done(function(res){
+                if (res.success) {
+                    showNotice(res.data.message || 'Cron test executed', 'success');
+                    loadJobs($jobsContainer);
+                } else {
+                    showNotice(res.data?.message || 'Cron test failed', 'error');
+                }
+            }).fail(function(xhr){
+                showNotice('Cron test failed: ' + getErrorMessage(xhr), 'error');
+            });
         });
     }
 
@@ -193,7 +353,8 @@
             url: ipInsight.apiUrl + '/lookup/' + encodeURIComponent(ip),
             method: 'GET',
             headers: {
-                'X-API-Key': ipInsight.apiKey
+                'X-API-Key': ipInsight.apiKey,
+                'X-WP-Nonce': ipInsight.rest_nonce
             },
             success: function(response) {
                 displayLookupResult(response, $container);
@@ -210,7 +371,7 @@
      */
     function performBulkLookup(ips, $container) {
         const ipList = ips.split(/[\n,;\s]+/).filter(ip => ip.trim());
-        
+
         if (ipList.length === 0) {
             showError($container, 'No valid IP addresses found.');
             return;
@@ -228,6 +389,7 @@
             method: 'POST',
             headers: {
                 'X-API-Key': ipInsight.apiKey,
+                'X-WP-Nonce': ipInsight.rest_nonce,
                 'Content-Type': 'application/json'
             },
             data: JSON.stringify({ ips: ipList }),
@@ -320,7 +482,7 @@
         results.forEach(function(result) {
             const status = result.error ? 'Error' : 'Success';
             const statusClass = result.error ? 'status-error' : 'status-success';
-            
+
             html += `
                 <tr>
                     <td><code>${result.ip}</code></td>
@@ -372,7 +534,7 @@
      * Show import progress
      */
     function showImportProgress(jobId, $container) {
-        const html = `
+    const html = `
             <div class="import-progress">
                 <h4>Import in Progress</h4>
                 <div class="import-progress-bar">
@@ -382,7 +544,7 @@
                 <p class="progress-stats"></p>
             </div>
         `;
-        $container.html(html);
+    $container.show().html(html);
 
         // Start monitoring progress
         monitorImportProgress(jobId, $container);
@@ -397,11 +559,12 @@
                 url: ipInsight.apiUrl + '/jobs/' + jobId,
                 method: 'GET',
                 headers: {
-                    'X-API-Key': ipInsight.apiKey
+                    'X-API-Key': ipInsight.apiKey,
+                    'X-WP-Nonce': ipInsight.rest_nonce
                 },
                 success: function(response) {
                     updateImportProgress(response, $container);
-                    
+
                     if (response.status === 'completed' || response.status === 'failed') {
                         clearInterval(progressInterval);
                     }
@@ -427,7 +590,7 @@
 
         $container.find('.import-progress-fill').css('width', progress + '%');
         $container.find('.progress-text').text(getProgressText(status, progress));
-        
+
         if (stats.processed || stats.total) {
             const statsText = `Processed: ${stats.processed || 0} / ${stats.total || 0}`;
             $container.find('.progress-stats').text(statsText);
@@ -448,14 +611,17 @@
     function loadJobs($container) {
         showLoading($container, 'Loading jobs...');
 
-        $.ajax({
+    $.ajax({
             url: ipInsight.apiUrl + '/jobs',
             method: 'GET',
             headers: {
-                'X-API-Key': ipInsight.apiKey
+                'X-API-Key': ipInsight.apiKey,
+                'X-WP-Nonce': ipInsight.rest_nonce
             },
             success: function(response) {
-                displayJobs(response.jobs || [], $container);
+        // API returns an array of jobs; normalize if wrapped
+        const jobs = Array.isArray(response) ? response : (response.jobs || response.results || []);
+        displayJobs(jobs, $container);
             },
             error: function(xhr) {
                 showError($container, 'Failed to load jobs: ' + getErrorMessage(xhr));
@@ -491,7 +657,7 @@
         jobs.forEach(function(job) {
             const statusClass = 'job-status-' + job.status;
             const progress = job.progress || 0;
-            
+
             html += `
                 <tr>
                     <td>${job.id}</td>
@@ -505,8 +671,8 @@
                     </td>
                     <td>${formatDate(job.created_at)}</td>
                     <td>
-                        ${job.status === 'running' || job.status === 'pending' ? 
-                            `<button class="button button-small" data-job-action="cancel" data-job-id="${job.id}">Cancel</button>` : 
+                        ${job.status === 'running' || job.status === 'pending' ?
+                            `<button class="button button-small" data-job-action="cancel" data-job-id="${job.id}">Cancel</button>` :
                             `<button class="button button-small" data-job-action="view" data-job-id="${job.id}">View</button>`
                         }
                     </td>
@@ -544,7 +710,8 @@
             url: ipInsight.apiUrl + '/jobs/' + jobId + '/cancel',
             method: 'POST',
             headers: {
-                'X-API-Key': ipInsight.apiKey
+                'X-API-Key': ipInsight.apiKey,
+                'X-WP-Nonce': ipInsight.rest_nonce
             },
             success: function(response) {
                 if (response.success) {
@@ -611,7 +778,7 @@
             `;
         });
         html += '</div>';
-        
+
         $container.html(html);
     }
 
@@ -620,21 +787,21 @@
      */
     function addToRecentLookups(ip) {
         let recent = getRecentLookupsFromStorage();
-        
+
         // Remove if already exists
         recent = recent.filter(item => item.ip !== ip);
-        
+
         // Add to beginning
         recent.unshift({
             ip: ip,
             timestamp: new Date().toISOString()
         });
-        
+
         // Keep only last 10
         recent = recent.slice(0, 10);
-        
+
         localStorage.setItem('ipinsight_recent_lookups', JSON.stringify(recent));
-        
+
         // Update display
         loadRecentLookups($('#recent-lookups'));
     }
@@ -664,9 +831,13 @@
      * Start job monitoring
      */
     function startJobMonitoring() {
+        // Guard against multiple intervals if ever enabled elsewhere
+        if (ipInsight.jobCheckInterval) {
+            clearInterval(ipInsight.jobCheckInterval);
+        }
         ipInsight.jobCheckInterval = setInterval(function() {
             loadJobs($('#jobs-container'));
-        }, 5000); // Check every 5 seconds
+        }, 30000);
     }
 
     /**
@@ -739,7 +910,7 @@
     function showNotice(message, type) {
         const $notice = $(`<div class="notice notice-${type} is-dismissible"><p>${message}</p></div>`);
         $('.wrap h1').after($notice);
-        
+
         setTimeout(function() {
             $notice.fadeOut();
         }, 5000);
@@ -781,7 +952,7 @@
     function switchTab(tab) {
         $('.nav-tab').removeClass('nav-tab-active');
         $('.nav-tab[data-tab="' + tab + '"]').addClass('nav-tab-active');
-        
+
         $('.tab-content').hide();
         $('#tab-' + tab).show();
     }
@@ -789,11 +960,11 @@
     function handleFormSubmit($form) {
         const action = $form.data('action');
         const formData = new FormData($form[0]);
-        
+
         // Add common data
         formData.append('action', action);
         formData.append('nonce', ipInsight.nonce);
-        
+
         $.ajax({
             url: ipInsight.ajaxUrl,
             method: 'POST',
@@ -816,7 +987,7 @@
     function handleAjaxAction($element) {
         const action = $element.data('action');
         const data = $element.data();
-        
+
         $.ajax({
             url: ipInsight.ajaxUrl,
             method: 'POST',
@@ -838,38 +1009,55 @@
         });
     }
 
+    // Global AJAX error logging for 400/403/429
+    $(document).ajaxError(function(event, jqxhr, settings, thrownError) {
+        const status = jqxhr && jqxhr.status;
+        if (status === 400 || status === 403 || status === 429) {
+            logAdminAjaxError('global', jqxhr, settings && settings.type, settings && settings.url, thrownError || getErrorMessage(jqxhr));
+        }
+    });
+
+    function logAdminAjaxError(context, xhr, method, url, message) {
+        try {
+            $.post(ipInsight.ajaxUrl, {
+                action: 'ipinsight_log_admin_ajax',
+                nonce: ipInsight.nonce,
+                context: context || 'ajax',
+                method: method || 'GET',
+                url: url || '',
+                status: xhr && xhr.status ? xhr.status : 0,
+                message: message || ''
+            });
+        } catch (_) {
+            // best-effort
+        }
+    }
+
     function validateImportFile(input) {
         const file = input.files[0];
         if (!file) return;
-        
+
         const allowedTypes = ['text/csv', 'application/csv'];
-        const maxSize = 50 * 1024 * 1024; // 50MB
-        
+
         if (!allowedTypes.includes(file.type) && !file.name.endsWith('.csv')) {
             showNotice('Please select a CSV file', 'error');
             input.value = '';
             return false;
         }
-        
-        if (file.size > maxSize) {
-            showNotice('File size must be less than 50MB', 'error');
-            input.value = '';
-            return false;
-        }
-        
+
         return true;
     }
 
     function validateApiKey($input) {
         const value = $input.val().trim();
         const provider = $input.attr('name').replace('_api_key', '');
-        
+
         if (!value) return;
-        
+
         // Basic validation based on provider
         let isValid = true;
         let message = '';
-        
+
         switch (provider) {
             case 'maxmind':
                 if (!/^[A-Za-z0-9]{16}$/.test(value)) {
@@ -884,7 +1072,7 @@
                 }
                 break;
         }
-        
+
         if (!isValid) {
             $input.addClass('error');
             showNotice(message, 'warning');

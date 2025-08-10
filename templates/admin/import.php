@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Import Template
- * 
+ *
  * @package IPInsight
  */
 
@@ -17,12 +17,12 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
 
 <div class="wrap ipinsight-admin">
     <h1><?php _e('Import Data', 'ip-insight'); ?></h1>
-    
+
     <!-- MaxMind Import Section -->
     <div class="ipinsight-card">
         <h2><?php _e('MaxMind GeoLite2 Import', 'ip-insight'); ?></h2>
         <p><?php _e('Import MaxMind GeoLite2 CSV files from the data directory. This will process all available MaxMind CSV files automatically.', 'ip-insight'); ?></p>
-        
+
         <div class="maxmind-import-section">
             <div class="maxmind-files-info">
                 <h3><?php _e('Available MaxMind Files', 'ip-insight'); ?></h3>
@@ -44,7 +44,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                             ];
                         }
                     }
-                    
+
                     if (!empty($maxmind_files)) :
                     ?>
                     <div class="files-grid">
@@ -66,10 +66,10 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                     <?php endif; ?>
                 </div>
             </div>
-            
+
             <form id="maxmind-import-form" class="ipinsight-form" data-action="ipinsight_import_maxmind">
                 <?php wp_nonce_field('ipinsight_import_maxmind', 'maxmind_import_nonce'); ?>
-                
+
                 <div class="form-row">
                     <div class="form-group">
                         <label for="maxmind-batch-size"><?php _e('Batch Size', 'ip-insight'); ?></label>
@@ -81,14 +81,14 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                         </select>
                         <p class="description"><?php _e('Number of records to process per batch. Higher values for MaxMind data.', 'ip-insight'); ?></p>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="maxmind-source"><?php _e('Data Source', 'ip-insight'); ?></label>
                         <input type="text" id="maxmind-source" name="source" value="MaxMind GeoLite2" readonly>
                         <p class="description"><?php _e('Source identifier for tracking purposes.', 'ip-insight'); ?></p>
                     </div>
                 </div>
-                
+
                 <div class="form-group">
                     <label>
                         <input type="checkbox" id="maxmind-overwrite" name="overwrite" value="1" checked>
@@ -96,7 +96,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                     </label>
                     <p class="description"><?php _e('Recommended for MaxMind updates to ensure data consistency.', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="form-actions">
                     <button type="submit" class="button button-primary" <?php echo empty($maxmind_files) ? 'disabled' : ''; ?>>
                         <span class="dashicons dashicons-database-import"></span>
@@ -106,14 +106,14 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
             </form>
         </div>
     </div>
-    
+
     <div class="ipinsight-card">
         <h2><?php _e('Custom CSV File Import', 'ip-insight'); ?></h2>
         <p><?php _e('Import IP address data from custom CSV files. Supported formats include IP addresses, CIDR ranges, and additional metadata.', 'ip-insight'); ?></p>
-        
+
         <form id="import-form" class="ipinsight-form" enctype="multipart/form-data" data-action="ipinsight_import_csv">
             <?php wp_nonce_field('ipinsight_import', 'import_nonce'); ?>
-            
+
             <div class="form-group">
                 <label for="import-file"><?php _e('Select CSV File', 'ip-insight'); ?></label>
                 <input type="file" id="import-file" name="import_file" accept=".csv" required>
@@ -124,14 +124,14 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                     ); ?>
                 </p>
             </div>
-            
+
             <div class="form-row">
                 <div class="form-group">
                     <label for="import-source"><?php _e('Data Source', 'ip-insight'); ?></label>
                     <input type="text" id="import-source" name="source" placeholder="e.g., MaxMind, Custom Dataset" maxlength="100">
                     <p class="description"><?php _e('Optional: Specify the source of this data for tracking purposes.', 'ip-insight'); ?></p>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="import-batch-size"><?php _e('Batch Size', 'ip-insight'); ?></label>
                     <select id="import-batch-size" name="batch_size">
@@ -143,7 +143,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                     <p class="description"><?php _e('Number of records to process per batch. Lower values use less memory.', 'ip-insight'); ?></p>
                 </div>
             </div>
-            
+
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="import-overwrite" name="overwrite" value="1">
@@ -151,7 +151,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                 </label>
                 <p class="description"><?php _e('If checked, existing IP data will be updated with new information. Otherwise, only new IPs will be added.', 'ip-insight'); ?></p>
             </div>
-            
+
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="import-background" name="background" value="1" checked>
@@ -159,7 +159,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                 </label>
                 <p class="description"><?php _e('Recommended for large files. Processing will continue even if you leave this page.', 'ip-insight'); ?></p>
             </div>
-            
+
             <div class="form-actions">
                 <button type="submit" class="button button-primary">
                     <span class="dashicons dashicons-upload"></span>
@@ -171,34 +171,34 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
             </div>
         </form>
     </div>
-    
+
     <!-- Import Progress -->
     <div id="import-progress" style="display: none;"></div>
-    
+
     <!-- CSV Format Guide -->
     <div class="ipinsight-card">
         <h2><?php _e('CSV Format Guide', 'ip-insight'); ?></h2>
         <p><?php _e('Your CSV file should follow one of these formats:', 'ip-insight'); ?></p>
-        
+
         <div class="format-examples">
             <h3><?php _e('Basic Format (IP only)', 'ip-insight'); ?></h3>
             <pre><code>ip
 192.168.1.1
 10.0.0.0/8
 2001:db8::1</code></pre>
-            
+
             <h3><?php _e('Extended Format (with metadata)', 'ip-insight'); ?></h3>
             <pre><code>ip,country,region,city,isp
 192.168.1.1,US,California,San Francisco,Example ISP
 10.0.0.0/8,US,,,Private Network
 2001:db8::1,US,New York,New York,IPv6 Provider</code></pre>
-            
+
             <h3><?php _e('MaxMind Format', 'ip-insight'); ?></h3>
             <pre><code>network,geoname_id,registered_country_geoname_id,represented_country_geoname_id
 1.0.0.0/24,2077456,2077456,
 1.0.1.0/24,1814991,1814991,</code></pre>
         </div>
-        
+
         <div class="format-notes">
             <h3><?php _e('Important Notes', 'ip-insight'); ?></h3>
             <ul>
@@ -211,7 +211,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
             </ul>
         </div>
     </div>
-    
+
     <!-- Import Statistics -->
     <div class="ipinsight-dashboard-grid">
         <div class="ipinsight-card">
@@ -244,12 +244,12 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
                 <?php endif; ?>
             </div>
         </div>
-        
+
         <div class="ipinsight-card">
             <h2><?php _e('Recent Import Jobs', 'ip-insight'); ?></h2>
             <div id="recent-imports">
                 <?php
-                $recent_jobs = $this->get_recent_import_jobs();
+                $recent_jobs = $recent_imports ?? [];
                 if ($recent_jobs) :
                 ?>
                 <div class="jobs-list">
@@ -281,17 +281,17 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
             </div>
         </div>
     </div>
-    
+
     <!-- Upload Directory Info -->
     <div class="ipinsight-card">
         <h2><?php _e('Upload Directory Information', 'ip-insight'); ?></h2>
         <div class="upload-info">
-            <p><strong><?php _e('Upload Directory:', 'ip-insight'); ?></strong> <code><?php echo esc_html($upload_dir['basedir'] . '/ipinsight'); ?></code></p>
+            <p><strong><?php _e('Upload Directory:', 'ip-insight'); ?></strong> <code><?php echo esc_html($upload_dir['basedir'] . '/ip-insight'); ?></code></p>
             <p><strong><?php _e('Maximum File Size:', 'ip-insight'); ?></strong> <?php echo $max_file_size_mb; ?> MB</p>
             <p><strong><?php _e('Allowed File Types:', 'ip-insight'); ?></strong> CSV (.csv)</p>
             <p><strong><?php _e('File Retention:', 'ip-insight'); ?></strong> <?php _e('Uploaded files are automatically deleted after 24 hours', 'ip-insight'); ?></p>
         </div>
-        
+
         <div class="upload-security">
             <h3><?php _e('Security Measures', 'ip-insight'); ?></h3>
             <ul>
@@ -628,22 +628,22 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .job-info {
         flex-direction: column;
         align-items: flex-start;
         gap: 5px;
     }
-    
+
     .job-meta {
         flex-direction: column;
         gap: 3px;
     }
-    
+
     .files-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .file-info {
         flex-direction: column;
         align-items: flex-start;
@@ -655,7 +655,7 @@ $max_file_size_mb = round($max_file_size / (1024 * 1024));
     .stats-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .format-examples pre {
         font-size: 12px;
         padding: 10px;
@@ -669,14 +669,14 @@ jQuery(document).ready(function($) {
     $('#import-file').on('change', function() {
         const file = this.files[0];
         if (!file) return;
-        
+
         // Check file type
         if (!file.name.toLowerCase().endsWith('.csv')) {
             alert('<?php _e('Please select a CSV file.', 'ip-insight'); ?>');
             this.value = '';
             return;
         }
-        
+
         // Check file size
         const maxSize = <?php echo $max_file_size; ?>;
         if (file.size > maxSize) {
@@ -684,7 +684,7 @@ jQuery(document).ready(function($) {
             this.value = '';
             return;
         }
-        
+
         // Show file info
         const fileInfo = `
             <div class="file-info">
@@ -692,24 +692,24 @@ jQuery(document).ready(function($) {
                 <p><strong><?php _e('Size:', 'ip-insight'); ?></strong> ${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
             </div>
         `;
-        
+
         $('.form-group .file-info').remove();
         $(this).closest('.form-group').append(fileInfo);
     });
-    
+
     // MaxMind Import Form submission
     $('#maxmind-import-form').on('submit', function(e) {
         e.preventDefault();
-        
+
         const $submitBtn = $(this).find('button[type="submit"]');
         const originalText = $submitBtn.html();
-        
+
         // Show loading state
         $submitBtn.prop('disabled', true).html('<span class="dashicons dashicons-update spin"></span> <?php _e('Starting Import...', 'ip-insight'); ?>');
-        
+
         const formData = new FormData(this);
         formData.append('action', 'ipinsight_import_maxmind');
-        
+
         // Perform MaxMind import
         $.ajax({
             url: ajaxurl,
@@ -726,7 +726,7 @@ jQuery(document).ready(function($) {
                         </div>
                     `;
                     $('.wrap h1').after(message);
-                    
+
                     // Show progress for background jobs
                     if (response.data.job_ids && response.data.job_ids.length > 0) {
                         showMaxMindImportProgress(response.data.job_ids);
@@ -753,24 +753,24 @@ jQuery(document).ready(function($) {
             }
         });
     });
-    
+
     // Custom CSV Form submission
     $('#import-form').on('submit', function(e) {
         e.preventDefault();
-        
+
         const file = $('#import-file')[0].files[0];
         if (!file) {
             alert('<?php _e('Please select a file to import.', 'ip-insight'); ?>');
             return;
         }
-        
+
         const formData = new FormData(this);
         const $submitBtn = $(this).find('button[type="submit"]');
         const originalText = $submitBtn.html();
-        
+
         // Show loading state
         $submitBtn.prop('disabled', true).html('<span class="dashicons dashicons-update spin"></span> <?php _e('Uploading...', 'ip-insight'); ?>');
-        
+
         // Perform upload
         $.ajax({
             url: ajaxurl,
@@ -787,11 +787,11 @@ jQuery(document).ready(function($) {
                         </div>
                     `;
                     $('.wrap h1').after(message);
-                    
+
                     // Reset form
                     $('#import-form')[0].reset();
                     $('.file-info').remove();
-                    
+
                     // Show progress if background job
                     if (response.data.job_id) {
                         showImportProgress(response.data.job_id);
@@ -818,7 +818,7 @@ jQuery(document).ready(function($) {
             }
         });
     });
-    
+
     function showImportProgress(jobId) {
         const progressHtml = `
             <div class="ipinsight-card">
@@ -832,31 +832,32 @@ jQuery(document).ready(function($) {
                 </div>
             </div>
         `;
-        
+
         $('#import-progress').html(progressHtml).show();
-        
+
         // Monitor progress
         const checkProgress = function() {
-            $.ajax({
+        $.ajax({
                 url: '<?php echo rest_url('ipinsight/v1/jobs/'); ?>' + jobId,
                 type: 'GET',
                 headers: {
-                    'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>'
+            'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>',
+            'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
                 },
                 success: function(job) {
                     updateProgress(job);
-                    
+
                     if (job.status === 'completed' || job.status === 'failed') {
                         clearInterval(progressInterval);
                     }
                 }
             });
         };
-        
+
         const progressInterval = setInterval(checkProgress, 2000);
         checkProgress();
     }
-    
+
     function showMaxMindImportProgress(jobIds) {
         const progressHtml = `
             <div class="ipinsight-card">
@@ -876,24 +877,25 @@ jQuery(document).ready(function($) {
                 </div>
             </div>
         `;
-        
+
         $('#import-progress').html(progressHtml).show();
-        
+
         // Monitor progress for all jobs
         const checkAllProgress = function() {
             let completedJobs = 0;
             let totalProgress = 0;
-            
+
             const promises = jobIds.map(jobId => {
-                return $.ajax({
+        return $.ajax({
                     url: '<?php echo rest_url('ipinsight/v1/jobs/'); ?>' + jobId,
                     type: 'GET',
                     headers: {
-                        'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>'
+            'X-API-Key': '<?php echo get_option('ipinsight_api_key'); ?>',
+            'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>'
                     }
                 });
             });
-            
+
             Promise.all(promises).then(jobs => {
                 jobs.forEach((job, index) => {
                     updateJobProgress(job, index);
@@ -902,11 +904,11 @@ jQuery(document).ready(function($) {
                         completedJobs++;
                     }
                 });
-                
+
                 // Update overall progress
                 const overallProgress = Math.round(totalProgress / jobs.length);
                 $('#import-progress .overall-progress .progress-fill').css('width', overallProgress + '%');
-                
+
                 let overallText = '';
                 if (completedJobs === jobs.length) {
                     const failedJobs = jobs.filter(job => job.status === 'failed').length;
@@ -919,19 +921,19 @@ jQuery(document).ready(function($) {
                 } else {
                     overallText = `<?php _e('Processing MaxMind files...', 'ip-insight'); ?> ${overallProgress}%`;
                 }
-                
+
                 $('#import-progress .overall-progress-text').text(overallText);
             });
         };
-        
+
         const progressInterval = setInterval(checkAllProgress, 3000);
         checkAllProgress();
     }
-    
+
     function updateJobProgress(job, index) {
         const jobId = `job-${job.id}`;
         let $jobItem = $(`#${jobId}`);
-        
+
         if ($jobItem.length === 0) {
             const jobHtml = `
                 <div id="${jobId}" class="job-progress-item">
@@ -951,12 +953,12 @@ jQuery(document).ready(function($) {
             $('#import-progress .jobs-list').append(jobHtml);
             $jobItem = $(`#${jobId}`);
         }
-        
+
         // Update job progress
         const progress = job.progress || 0;
         $jobItem.find('.job-progress-fill').css('width', progress + '%');
         $jobItem.find('.job-status').removeClass().addClass(`job-status job-status-${job.status}`).text(job.status);
-        
+
         let statusText = '';
         switch (job.status) {
             case 'pending':
@@ -972,21 +974,21 @@ jQuery(document).ready(function($) {
                 statusText = '<?php _e('Failed', 'ip-insight'); ?>';
                 break;
         }
-        
+
         $jobItem.find('.job-progress-text').text(statusText);
-        
+
         if (job.stats) {
             const statsText = `${job.stats.processed || 0} / ${job.stats.total || 0} <?php _e('records', 'ip-insight'); ?>`;
             $jobItem.find('.job-stats').text(statsText);
         }
     }
-    
+
     function updateProgress(job) {
         const progress = job.progress || 0;
         const status = job.status || 'pending';
-        
+
         $('#import-progress .progress-fill').css('width', progress + '%');
-        
+
         let statusText = '';
         switch (status) {
             case 'pending':
@@ -1002,9 +1004,9 @@ jQuery(document).ready(function($) {
                 statusText = '<?php _e('Import failed:', 'ip-insight'); ?> ' + (job.error || '<?php _e('Unknown error', 'ip-insight'); ?>');
                 break;
         }
-        
+
         $('#import-progress .progress-text').text(statusText);
-        
+
         if (job.stats) {
             const statsText = `<?php _e('Processed:', 'ip-insight'); ?> ${job.stats.processed || 0} / ${job.stats.total || 0}`;
             $('#import-progress .progress-stats').text(statsText);

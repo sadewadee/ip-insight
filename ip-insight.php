@@ -76,8 +76,8 @@ function ipinsight_init() {
     // Load text domain
     load_plugin_textdomain('ip-insight', false, dirname(IPINSIGHT_PLUGIN_BASENAME) . '/languages');
 
-    // Initialize main plugin class
-    $plugin = new IPInsight\Plugin();
+    // Initialize main plugin class and store singleton
+    $plugin = IPInsight\Plugin::get_instance();
     $plugin->init();
 }
 add_action('plugins_loaded', 'ipinsight_init');

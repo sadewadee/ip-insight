@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Tools Template
- * 
+ *
  * @package IPInsight
  */
 
@@ -15,31 +15,31 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
 
 <div class="wrap ipinsight-admin">
     <h1><?php _e('IP Insight Tools', 'ip-insight'); ?></h1>
-    
+
     <!-- Tools Tabs -->
     <nav class="nav-tab-wrapper">
-        <a href="?page=ipinsight-tools&tab=database" class="nav-tab <?php echo $current_tab === 'database' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-tools&tab=database" class="nav-tab <?php echo $current_tab === 'database' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Database', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-tools&tab=cache" class="nav-tab <?php echo $current_tab === 'cache' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-tools&tab=cache" class="nav-tab <?php echo $current_tab === 'cache' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Cache', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-tools&tab=export" class="nav-tab <?php echo $current_tab === 'export' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-tools&tab=export" class="nav-tab <?php echo $current_tab === 'export' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Export/Import', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-tools&tab=maintenance" class="nav-tab <?php echo $current_tab === 'maintenance' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-tools&tab=maintenance" class="nav-tab <?php echo $current_tab === 'maintenance' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Maintenance', 'ip-insight'); ?>
         </a>
-        <a href="?page=ipinsight-tools&tab=diagnostics" class="nav-tab <?php echo $current_tab === 'diagnostics' ? 'nav-tab-active' : ''; ?>">
+        <a href="?page=ip-insight-tools&tab=diagnostics" class="nav-tab <?php echo $current_tab === 'diagnostics' ? 'nav-tab-active' : ''; ?>">
             <?php _e('Diagnostics', 'ip-insight'); ?>
         </a>
     </nav>
-    
+
     <!-- Database Tools Tab -->
     <?php if ($current_tab === 'database') : ?>
     <div class="ipinsight-card">
         <h2><?php _e('Database Management', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('Database Statistics', 'ip-insight'); ?></h3>
             <div id="database-stats" class="stats-grid">
@@ -70,7 +70,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
             </div>
             <button type="button" class="button" id="refresh-stats"><?php _e('Refresh Statistics', 'ip-insight'); ?></button>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Database Operations', 'ip-insight'); ?></h3>
             <div class="tool-actions">
@@ -88,7 +88,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 </button>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Data Cleanup', 'ip-insight'); ?></h3>
             <div class="cleanup-options">
@@ -113,7 +113,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 <?php _e('Run Cleanup', 'ip-insight'); ?>
             </button>
         </div>
-        
+
         <div class="tool-section danger-zone">
             <h3><?php _e('Danger Zone', 'ip-insight'); ?></h3>
             <p class="description"><?php _e('These actions cannot be undone. Please backup your data first.', 'ip-insight'); ?></p>
@@ -128,12 +128,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
         </div>
     </div>
     <?php endif; ?>
-    
+
     <!-- Cache Tools Tab -->
     <?php if ($current_tab === 'cache') : ?>
     <div class="ipinsight-card">
         <h2><?php _e('Cache Management', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('Cache Statistics', 'ip-insight'); ?></h3>
             <div id="cache-stats" class="stats-grid">
@@ -164,7 +164,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
             </div>
             <button type="button" class="button" id="refresh-cache-stats"><?php _e('Refresh Statistics', 'ip-insight'); ?></button>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Cache Operations', 'ip-insight'); ?></h3>
             <div class="tool-actions">
@@ -182,7 +182,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 </button>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Cache Configuration Test', 'ip-insight'); ?></h3>
             <p class="description"><?php _e('Test your cache configuration and performance.', 'ip-insight'); ?></p>
@@ -193,12 +193,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
         </div>
     </div>
     <?php endif; ?>
-    
+
     <!-- Export/Import Tools Tab -->
     <?php if ($current_tab === 'export') : ?>
     <div class="ipinsight-card">
         <h2><?php _e('Data Export', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('Export Options', 'ip-insight'); ?></h3>
             <form id="export-form">
@@ -259,13 +259,13 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                         </td>
                     </tr>
                 </table>
-                
+
                 <button type="submit" class="button button-primary">
                     <?php _e('Export Data', 'ip-insight'); ?>
                 </button>
             </form>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Export History', 'ip-insight'); ?></h3>
             <div id="export-history">
@@ -273,10 +273,10 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
             </div>
         </div>
     </div>
-    
+
     <div class="ipinsight-card">
         <h2><?php _e('Bulk Import', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('Import from URL', 'ip-insight'); ?></h3>
             <form id="url-import-form">
@@ -317,7 +317,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                         </td>
                     </tr>
                 </table>
-                
+
                 <button type="submit" class="button button-primary">
                     <?php _e('Import from URL', 'ip-insight'); ?>
                 </button>
@@ -325,12 +325,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
         </div>
     </div>
     <?php endif; ?>
-    
+
     <!-- Maintenance Tools Tab -->
     <?php if ($current_tab === 'maintenance') : ?>
     <div class="ipinsight-card">
         <h2><?php _e('System Maintenance', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('Scheduled Tasks', 'ip-insight'); ?></h3>
             <div id="cron-status">
@@ -351,7 +351,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                     <span class="cron-status" id="next-enrichment">-</span>
                 </div>
             </div>
-            
+
             <div class="tool-actions">
                 <button type="button" class="button" id="test-cron">
                     <?php _e('Test Cron', 'ip-insight'); ?>
@@ -367,7 +367,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 </button>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Log Management', 'ip-insight'); ?></h3>
             <div class="log-info">
@@ -384,7 +384,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                     <span class="log-value" id="access-log-size">-</span>
                 </div>
             </div>
-            
+
             <div class="tool-actions">
                 <button type="button" class="button" id="view-debug-log">
                     <?php _e('View Debug Log', 'ip-insight'); ?>
@@ -400,7 +400,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 </button>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Provider Maintenance', 'ip-insight'); ?></h3>
             <div class="provider-actions">
@@ -420,12 +420,12 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
         </div>
     </div>
     <?php endif; ?>
-    
+
     <!-- Diagnostics Tools Tab -->
     <?php if ($current_tab === 'diagnostics') : ?>
     <div class="ipinsight-card">
         <h2><?php _e('System Diagnostics', 'ip-insight'); ?></h2>
-        
+
         <div class="tool-section">
             <h3><?php _e('System Information', 'ip-insight'); ?></h3>
             <div id="system-info" class="system-info">
@@ -455,7 +455,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 </div>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Health Checks', 'ip-insight'); ?></h3>
             <div id="health-checks">
@@ -465,7 +465,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 <div id="health-results" class="health-results" style="display: none;"></div>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Performance Test', 'ip-insight'); ?></h3>
             <div class="performance-test">
@@ -490,7 +490,7 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
                 <div id="performance-results" class="test-results" style="display: none;"></div>
             </div>
         </div>
-        
+
         <div class="tool-section">
             <h3><?php _e('Debug Information', 'ip-insight'); ?></h3>
             <div class="debug-actions">
@@ -702,27 +702,27 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
     .stats-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .tool-actions {
         flex-direction: column;
     }
-    
+
     .tool-actions .button {
         width: 100%;
     }
-    
+
     .provider-actions {
         grid-template-columns: 1fr;
     }
-    
+
     .debug-actions {
         flex-direction: column;
     }
-    
+
     .debug-actions .button {
         width: 100%;
     }
-    
+
     #custom-range {
         flex-direction: column;
         align-items: flex-start;
@@ -734,11 +734,11 @@ $current_tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'databa
 jQuery(document).ready(function($) {
     // Initialize tools page
     initializeTools();
-    
+
     function initializeTools() {
         // Load initial data based on current tab
         const currentTab = new URLSearchParams(window.location.search).get('tab') || 'database';
-        
+
         switch (currentTab) {
             case 'database':
                 loadDatabaseStats();
@@ -758,7 +758,7 @@ jQuery(document).ready(function($) {
                 break;
         }
     }
-    
+
     // Database tools
     $('#refresh-stats').on('click', loadDatabaseStats);
     $('#optimize-database').on('click', () => runDatabaseOperation('optimize'));
@@ -768,7 +768,7 @@ jQuery(document).ready(function($) {
     $('#cleanup-database').on('click', runDatabaseCleanup);
     $('#truncate-database').on('click', truncateDatabase);
     $('#reset-database').on('click', resetDatabase);
-    
+
     // Cache tools
     $('#refresh-cache-stats').on('click', loadCacheStats);
     $('#flush-cache').on('click', () => runCacheOperation('flush'));
@@ -776,12 +776,12 @@ jQuery(document).ready(function($) {
     $('#warm-cache').on('click', () => runCacheOperation('warm'));
     $('#preload-cache').on('click', () => runCacheOperation('preload'));
     $('#test-cache').on('click', runCacheTest);
-    
+
     // Export tools
     $('#export-form').on('submit', handleExport);
     $('#url-import-form').on('submit', handleUrlImport);
     $('input[name="range"]').on('change', toggleCustomRange);
-    
+
     // Maintenance tools
     $('#test-cron').on('click', () => runMaintenanceOperation('test_cron'));
     $('#run-maintenance').on('click', () => runMaintenanceOperation('run_maintenance'));
@@ -795,17 +795,17 @@ jQuery(document).ready(function($) {
     $('#test-all-providers').on('click', () => runMaintenanceOperation('test_providers'));
     $('#reset-provider-stats').on('click', () => runMaintenanceOperation('reset_provider_stats'));
     $('#update-maxmind').on('click', () => runMaintenanceOperation('update_maxmind'));
-    
+
     // Diagnostics tools
     $('#run-health-check').on('click', runHealthCheck);
     $('#run-performance-test').on('click', runPerformanceTest);
     $('#generate-debug-report').on('click', generateDebugReport);
     $('#export-config').on('click', exportConfig);
     $('#check-permissions').on('click', checkPermissions);
-    
+
     function loadDatabaseStats() {
         showLoading('#database-stats');
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -831,10 +831,10 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function loadCacheStats() {
         showLoading('#cache-stats');
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -860,14 +860,14 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runDatabaseOperation(operation) {
         if (!confirm('Are you sure you want to run this database operation?')) {
             return;
         }
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -891,7 +891,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runDatabaseCleanup() {
         const options = {
             old_data: $('#cleanup-old-data').is(':checked'),
@@ -899,18 +899,18 @@ jQuery(document).ready(function($) {
             invalid: $('#cleanup-invalid').is(':checked'),
             orphaned: $('#cleanup-orphaned').is(':checked')
         };
-        
+
         if (!Object.values(options).some(v => v)) {
             showError('Please select at least one cleanup option');
             return;
         }
-        
+
         if (!confirm('Are you sure you want to run database cleanup? This action cannot be undone.')) {
             return;
         }
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -934,18 +934,18 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function truncateDatabase() {
         if (!confirm('WARNING: This will delete ALL data in the database. This action cannot be undone. Are you sure?')) {
             return;
         }
-        
+
         if (!confirm('This is your final warning. All IP data will be permanently deleted. Continue?')) {
             return;
         }
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -968,14 +968,14 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function resetDatabase() {
         if (!confirm('WARNING: This will reset the database to its initial state. All data and settings will be lost. Are you sure?')) {
             return;
         }
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -998,10 +998,10 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runCacheOperation(operation) {
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1025,11 +1025,11 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runCacheTest() {
         showLoading();
         $('#cache-test-results').hide();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1051,16 +1051,16 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function handleExport(e) {
         e.preventDefault();
-        
+
         const formData = new FormData(e.target);
         formData.append('action', 'ipinsight_export_data');
         formData.append('nonce', '<?php echo wp_create_nonce('ipinsight_admin'); ?>');
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1082,16 +1082,16 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function handleUrlImport(e) {
         e.preventDefault();
-        
+
         const formData = new FormData(e.target);
         formData.append('action', 'ipinsight_import_url');
         formData.append('nonce', '<?php echo wp_create_nonce('ipinsight_admin'); ?>');
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1112,12 +1112,12 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function toggleCustomRange() {
         const isCustom = $('input[name="range"]:checked').val() === 'custom';
         $('#custom-range').toggle(isCustom);
     }
-    
+
     function loadExportHistory() {
         $.ajax({
             url: ajaxurl,
@@ -1138,13 +1138,13 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function displayExportHistory(exports) {
         if (exports.length === 0) {
             $('#export-history').html('<p>No exports found</p>');
             return;
         }
-        
+
         let html = '';
         exports.forEach(function(exp) {
             html += `
@@ -1160,20 +1160,20 @@ jQuery(document).ready(function($) {
                 </div>
             `;
         });
-        
+
         $('#export-history').html(html);
-        
+
         $('.delete-export').on('click', function() {
             const exportId = $(this).data('id');
             deleteExport(exportId);
         });
     }
-    
+
     function deleteExport(exportId) {
         if (!confirm('Are you sure you want to delete this export?')) {
             return;
         }
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1195,7 +1195,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function loadCronStatus() {
         $.ajax({
             url: ajaxurl,
@@ -1215,7 +1215,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function loadLogInfo() {
         $.ajax({
             url: ajaxurl,
@@ -1234,7 +1234,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function loadSystemInfo() {
         $.ajax({
             url: ajaxurl,
@@ -1251,10 +1251,10 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runMaintenanceOperation(operation) {
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1280,18 +1280,18 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function viewLog(logType) {
         window.open(ajaxurl + '?action=ipinsight_view_log&log_type=' + logType + '&nonce=<?php echo wp_create_nonce('ipinsight_admin'); ?>', '_blank');
     }
-    
+
     function clearLogs() {
         if (!confirm('Are you sure you want to clear all log files?')) {
             return;
         }
-        
+
         showLoading();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1314,15 +1314,15 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function downloadLogs() {
         window.location.href = ajaxurl + '?action=ipinsight_download_logs&nonce=<?php echo wp_create_nonce('ipinsight_admin'); ?>';
     }
-    
+
     function runHealthCheck() {
         showLoading();
         $('#health-results').hide();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1344,15 +1344,15 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function runPerformanceTest() {
         const testCount = $('#test-count').val();
         const testCache = $('#test-cache').is(':checked');
         const testProviders = $('#test-providers').is(':checked');
-        
+
         showLoading();
         $('#performance-results').hide();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1377,11 +1377,11 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function generateDebugReport() {
         showLoading();
         $('#debug-output').hide();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1403,15 +1403,15 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function exportConfig() {
         window.location.href = ajaxurl + '?action=ipinsight_export_config&nonce=<?php echo wp_create_nonce('ipinsight_admin'); ?>';
     }
-    
+
     function checkPermissions() {
         showLoading();
         $('#debug-output').hide();
-        
+
         $.ajax({
             url: ajaxurl,
             type: 'POST',
@@ -1433,7 +1433,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     // Utility functions
     function showLoading(target = 'body') {
         if (target === 'body') {
@@ -1442,23 +1442,23 @@ jQuery(document).ready(function($) {
             $(target).html('<p>Loading...</p>');
         }
     }
-    
+
     function hideLoading() {
         $('body').removeClass('ipinsight-loading');
     }
-    
+
     function showSuccess(message) {
         showNotice(message, 'success');
     }
-    
+
     function showError(message) {
         showNotice(message, 'error');
     }
-    
+
     function showNotice(message, type) {
         const $notice = $(`<div class="notice notice-${type} is-dismissible"><p>${message}</p></div>`);
         $('.wrap h1').after($notice);
-        
+
         setTimeout(function() {
             $notice.fadeOut();
         }, 5000);

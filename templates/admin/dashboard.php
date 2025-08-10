@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Dashboard Template
- * 
+ *
  * @package IPInsight
  */
 
@@ -10,28 +10,61 @@ if (!defined('ABSPATH')) {
 }
 
 $admin = ipinsight()->get_service('admin');
-$widgets = $admin->get_dashboard_widgets();
+$widgets = $admin ? $admin->get_dashboard_widgets() : [];
+
+// Get additional data with null checks
+$stats = [];
+$provider_stats = [];
+$recent_jobs = [];
+$daily_stats = [];
+
+if ($admin) {
+    $repository = ipinsight()->get_service('repository');
+    $enrich = ipinsight()->get_service('enrich');
+
+    if ($repository) {
+        $stats = $repository->get_database_statistics();
+        $recent_jobs = $repository->get_jobs(['limit' => 5]);
+        $daily_stats = $repository->get_daily_stats(current_time('Y-m-d'));
+    }
+
+    if ($enrich) {
+        $provider_stats = $enrich->get_provider_status();
+    }
+}
 ?>
 
 <div class="wrap">
     <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
-    
+
     <div class="ipinsight-dashboard">
         <!-- Stats Widgets -->
         <div class="ipinsight-widgets">
-            <?php foreach ($widgets as $widget): ?>
-            <div class="ipinsight-widget">
-                <div class="widget-icon">
-                    <span class="dashicons <?php echo esc_attr($widget['icon']); ?>"></span>
+            <?php if (!empty($widgets)): ?>
+                <?php foreach ($widgets as $widget): ?>
+                <div class="ipinsight-widget">
+                    <div class="widget-icon">
+                        <span class="dashicons <?php echo esc_attr($widget['icon']); ?>"></span>
+                    </div>
+                    <div class="widget-content">
+                        <h3><?php echo esc_html($widget['value']); ?></h3>
+                        <p><?php echo esc_html($widget['title']); ?></p>
+                    </div>
                 </div>
-                <div class="widget-content">
-                    <h3><?php echo esc_html($widget['value']); ?></h3>
-                    <p><?php echo esc_html($widget['title']); ?></p>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="ipinsight-widget">
+                    <div class="widget-icon">
+                        <span class="dashicons dashicons-warning"></span>
+                    </div>
+                    <div class="widget-content">
+                        <h3><?php _e('Service Unavailable', 'ip-insight'); ?></h3>
+                        <p><?php _e('Dashboard data cannot be loaded', 'ip-insight'); ?></p>
+                    </div>
                 </div>
-            </div>
-            <?php endforeach; ?>
+            <?php endif; ?>
         </div>
-        
+
         <div class="ipinsight-dashboard-grid">
             <!-- Database Statistics -->
             <div class="ipinsight-card">
@@ -40,32 +73,32 @@ $widgets = $admin->get_dashboard_widgets();
                     <tbody>
                         <tr>
                             <td><?php _e('Total Records', 'ip-insight'); ?></td>
-                            <td><?php echo number_format($stats['total_records']); ?></td>
+                            <td><?php echo isset($stats['total_records']) ? number_format($stats['total_records']) : 'N/A'; ?></td>
                         </tr>
                         <tr>
                             <td><?php _e('IPv4 Records', 'ip-insight'); ?></td>
-                            <td><?php echo number_format($stats['ipv4_count']); ?></td>
+                            <td><?php echo isset($stats['ipv4_count']) ? number_format($stats['ipv4_count']) : 'N/A'; ?></td>
                         </tr>
                         <tr>
                             <td><?php _e('IPv6 Records', 'ip-insight'); ?></td>
-                            <td><?php echo number_format($stats['ipv6_count']); ?></td>
+                            <td><?php echo isset($stats['ipv6_count']) ? number_format($stats['ipv6_count']) : 'N/A'; ?></td>
                         </tr>
                         <tr>
                             <td><?php _e('Enriched Records', 'ip-insight'); ?></td>
-                            <td><?php echo number_format($stats['enriched_count']); ?></td>
+                            <td><?php echo isset($stats['enriched_count']) ? number_format($stats['enriched_count']) : 'N/A'; ?></td>
                         </tr>
                         <tr>
                             <td><?php _e('Database Size', 'ip-insight'); ?></td>
-                            <td><?php echo ipinsight_format_bytes($stats['database_size']); ?></td>
+                            <td><?php echo isset($stats['database_size']) ? ipinsight_format_bytes($stats['database_size']) : 'N/A'; ?></td>
                         </tr>
                         <tr>
                             <td><?php _e('Last Updated', 'ip-insight'); ?></td>
-                            <td><?php echo $stats['last_updated'] ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $stats['last_updated']) : __('Never', 'ip-insight'); ?></td>
+                            <td><?php echo isset($stats['last_updated']) && $stats['last_updated'] ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $stats['last_updated']) : __('Never', 'ip-insight'); ?></td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-            
+
             <!-- Provider Status -->
             <div class="ipinsight-card">
                 <h2><?php _e('Provider Status', 'ip-insight'); ?></h2>
@@ -106,7 +139,7 @@ $widgets = $admin->get_dashboard_widgets();
                 </a>
                 <?php endif; ?>
             </div>
-            
+
             <!-- Today's Activity -->
             <div class="ipinsight-card">
                 <h2><?php _e('Today\'s Activity', 'ip-insight'); ?></h2>
@@ -135,7 +168,7 @@ $widgets = $admin->get_dashboard_widgets();
                     </tbody>
                 </table>
             </div>
-            
+
             <!-- Recent Jobs -->
             <div class="ipinsight-card">
                 <h2><?php _e('Recent Jobs', 'ip-insight'); ?></h2>
@@ -183,7 +216,7 @@ $widgets = $admin->get_dashboard_widgets();
                 <p><?php _e('No recent jobs.', 'ip-insight'); ?></p>
                 <?php endif; ?>
             </div>
-            
+
             <!-- Quick Actions -->
             <div class="ipinsight-card">
                 <h2><?php _e('Quick Actions', 'ip-insight'); ?></h2>
@@ -192,24 +225,24 @@ $widgets = $admin->get_dashboard_widgets();
                         <span class="dashicons dashicons-search"></span>
                         <?php _e('Lookup IP', 'ip-insight'); ?>
                     </a>
-                    
+
                     <a href="<?php echo admin_url('admin.php?page=ip-insight-import'); ?>" class="button">
                         <span class="dashicons dashicons-upload"></span>
                         <?php _e('Import Data', 'ip-insight'); ?>
                     </a>
-                    
+
                     <a href="<?php echo admin_url('admin.php?page=ip-insight-settings'); ?>" class="button">
                         <span class="dashicons dashicons-admin-settings"></span>
                         <?php _e('Settings', 'ip-insight'); ?>
                     </a>
-                    
+
                     <a href="<?php echo admin_url('admin.php?page=ip-insight-tools'); ?>" class="button">
                         <span class="dashicons dashicons-admin-tools"></span>
                         <?php _e('Tools', 'ip-insight'); ?>
                     </a>
                 </div>
             </div>
-            
+
             <!-- System Health -->
             <div class="ipinsight-card">
                 <h2><?php _e('System Health', 'ip-insight'); ?></h2>
@@ -232,7 +265,7 @@ $widgets = $admin->get_dashboard_widgets();
                     ],
                 ];
                 ?>
-                
+
                 <div class="health-checks">
                     <?php foreach ($health_checks as $check): ?>
                     <div class="health-check health-<?php echo esc_attr($check['status']); ?>">
@@ -453,11 +486,11 @@ $widgets = $admin->get_dashboard_widgets();
     .ipinsight-widgets {
         grid-template-columns: 1fr;
     }
-    
+
     .ipinsight-dashboard-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .quick-actions {
         grid-template-columns: 1fr;
     }

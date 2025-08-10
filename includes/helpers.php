@@ -1,7 +1,7 @@
 <?php
 /**
  * Helper Functions and Constants
- * 
+ *
  * @package IPInsight
  */
 
@@ -13,18 +13,30 @@ if (!defined('ABSPATH')) {
  * Get plugin instance
  */
 function ipinsight() {
-    return IPInsight\Plugin::get_instance();
+    try {
+        return IPInsight\Plugin::get_instance();
+    } catch (\Exception $e) {
+        error_log('IP Insight: Failed to get plugin instance: ' . $e->getMessage());
+        return null;
+    }
 }
 
 /**
  * Log message
  */
 function ipinsight_log($message, $level = 'info', $context = []) {
-    if (ipinsight()) {
-        $logger = ipinsight()->get_service('logger');
+    $plugin = ipinsight();
+    if ($plugin) {
+        $logger = $plugin->get_service('logger');
         if ($logger) {
             $logger->log($level, $message, $context);
+            return;
         }
+    }
+
+    // Fallback to WordPress error log for critical messages
+    if (in_array($level, ['emergency', 'alert', 'critical', 'error'])) {
+        error_log('[IP Insight] ' . $level . ': ' . $message);
     }
 }
 
@@ -86,7 +98,7 @@ function ipinsight_sanitize_ip($ip) {
  */
 function ipinsight_get_client_ip() {
     $ip_keys = ['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP', 'REMOTE_ADDR'];
-    
+
     foreach ($ip_keys as $key) {
         if (!empty($_SERVER[$key])) {
             $ip = sanitize_text_field($_SERVER[$key]);
@@ -99,7 +111,7 @@ function ipinsight_get_client_ip() {
             }
         }
     }
-    
+
     return '127.0.0.1';
 }
 
@@ -108,11 +120,11 @@ function ipinsight_get_client_ip() {
  */
 function ipinsight_format_bytes($bytes, $precision = 2) {
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    
+
     for ($i = 0; $bytes > 1024 && $i < count($units) - 1; $i++) {
         $bytes /= 1024;
     }
-    
+
     return round($bytes, $precision) . ' ' . $units[$i];
 }
 
@@ -122,16 +134,16 @@ function ipinsight_format_bytes($bytes, $precision = 2) {
 function ipinsight_check_rate_limit($key, $limit = 60, $window = 60) {
     $transient_key = 'ipinsight_rate_' . md5($key);
     $requests = get_transient($transient_key);
-    
+
     if ($requests === false) {
         set_transient($transient_key, 1, $window);
         return false;
     }
-    
+
     if ($requests >= $limit) {
         return true;
     }
-    
+
     set_transient($transient_key, $requests + 1, $window);
     return false;
 }
@@ -142,11 +154,11 @@ function ipinsight_check_rate_limit($key, $limit = 60, $window = 60) {
 function ipinsight_get_db_path() {
     $db_path = IPINSIGHT_DB_PATH;
     $db_dir = dirname($db_path);
-    
+
     if (!file_exists($db_dir)) {
         wp_mkdir_p($db_dir);
     }
-    
+
     return $db_path;
 }
 
@@ -155,18 +167,18 @@ function ipinsight_get_db_path() {
  */
 function ipinsight_secure_db_directory() {
     $db_dir = dirname(IPINSIGHT_DB_PATH);
-    
+
     if (!file_exists($db_dir)) {
         wp_mkdir_p($db_dir);
     }
-    
+
     // Create .htaccess to deny access
     $htaccess_file = $db_dir . '/.htaccess';
     if (!file_exists($htaccess_file)) {
         $htaccess_content = "# IP Insight Database Protection\nDeny from all";
         file_put_contents($htaccess_file, $htaccess_content);
     }
-    
+
     // Create index.php to prevent directory listing
     $index_file = $db_dir . '/index.php';
     if (!file_exists($index_file)) {
@@ -263,6 +275,20 @@ define('IPINSIGHT_JOB_PENDING', 'pending');
 define('IPINSIGHT_JOB_RUNNING', 'running');
 define('IPINSIGHT_JOB_COMPLETED', 'completed');
 define('IPINSIGHT_JOB_FAILED', 'failed');
+define('IPINSIGHT_JOB_CANCELLED', 'cancelled');
+
+// Job statuses with STATUS prefix (used throughout codebase)
+define('IPINSIGHT_JOB_STATUS_PENDING', 'pending');
+define('IPINSIGHT_JOB_STATUS_RUNNING', 'running');
+define('IPINSIGHT_JOB_STATUS_COMPLETED', 'completed');
+define('IPINSIGHT_JOB_STATUS_FAILED', 'failed');
+define('IPINSIGHT_JOB_STATUS_CANCELLED', 'cancelled');
+
+// Job types with TYPE prefix (used throughout codebase)
+define('IPINSIGHT_JOB_TYPE_IMPORT', 'ingest');
+define('IPINSIGHT_JOB_TYPE_ENRICH', 'enrich');
+define('IPINSIGHT_JOB_TYPE_VACUUM', 'vacuum');
+define('IPINSIGHT_JOB_TYPE_CLEANUP', 'cleanup');
 
 // Provider types
 define('IPINSIGHT_PROVIDER_IPAPI', 'ipapi');
